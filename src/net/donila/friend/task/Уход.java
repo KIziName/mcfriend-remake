@@ -125,6 +125,8 @@ extends PersistentState {
         мир.playSound(null, где.x, где.y, где.z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.NEUTRAL, 1.0f, 1.0f);
         LightningEntity молния = (LightningEntity)EntityType.LIGHTNING_BOLT.create((World)мир);
         if (молния != null) {
+            // Молния ухода — только картинка: настоящая поджигала бы и била блоки.
+            молния.setCosmetic(true);
             молния.refreshPositionAfterTeleport(где.x, где.y, где.z);
             мир.spawnEntity((Entity)молния);
         }

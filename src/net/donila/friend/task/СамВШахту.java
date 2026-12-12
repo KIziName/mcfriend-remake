@@ -123,6 +123,8 @@ implements Task {
     public static volatile boolean безДобычиНаСтенде;
     private static final int ДОБЫЧА_НЕ_ДОЛЬШЕ = 4800;
     private BlockPos бью;
+    private BlockPos последняяПозиция;
+    private int безДвижения;
     private double сделано;
     private int взмах;
     private int осмотрелНа = -2;
@@ -394,6 +396,24 @@ implements Task {
             this.что = "хочет есть, в шахту пока не идёт";
             this.дело(who);
             return;
+        }
+        // Сторож от «стоит в конце шахты»: минуту без движения и без кирки
+        // в работе на шагах вниз/место — домой, а не стоять до лимита похода.
+        if ((п.шаг == СвояШахта.Шаг.ВНИЗ || п.шаг == СвояШахта.Шаг.МЕСТО) && this.бью == null) {
+            BlockPos тут = who.getBlockPos();
+            if (тут.equals(this.последняяПозиция)) {
+                if (++this.безДвижения >= 1200) {
+                    this.безДвижения = 0;
+                    this.домой(who, мир, ш, п, "застрял в шахте: минуту без движения");
+                    return;
+                }
+            } else {
+                this.последняяПозиция = тут.toImmutable();
+                this.безДвижения = 0;
+            }
+        } else {
+            this.последняяПозиция = who.getBlockPos().toImmutable();
+            this.безДвижения = 0;
         }
         switch (п.шаг) {
             case МЕСТО: {

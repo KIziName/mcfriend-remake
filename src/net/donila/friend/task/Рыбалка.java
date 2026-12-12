@@ -37,9 +37,11 @@ import net.minecraft.world.World;
 public final class Рыбалка implements Task {
     static final int RANK = 2;
     private static final int ЛОВИТЬ_ДО = 1400;
-    private static final int ДО_ПЕРВОГО = 80;
-    private static final int МЕЖДУ_РЫБАМИ = 60;
-    private static final int РАЗБРОС_РЫБЫ = 60;
+    // Баланс как у ванильной удочки (поклёвка через 100–600 тиков):
+    // раньше рыба была каждые 3–6 секунд — по 5+ стаков за 5–10 минут (#50).
+    private static final int ДО_ПЕРВОГО = 200;
+    private static final int МЕЖДУ_РЫБАМИ = 300;
+    private static final int РАЗБРОС_РЫБЫ = 400;
     private static final double ДО_ВОДЫ = 4.0;
 
     private BlockPos вода;
@@ -51,6 +53,7 @@ public final class Рыбалка implements Task {
     private boolean забросил;
     private ItemStack былоВЛевой = ItemStack.EMPTY;
     private boolean держуУдочку;
+    private long следующая;
 
     @Override
     public String name() {
@@ -71,7 +74,7 @@ public final class Рыбалка implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (!BoryaSkills.есть(BoryaSkills.РЫБАЛКА) || who.isSleeping() || who.вОбмороке() || who.ordered()) {
+        if (!BoryaSkills.есть(BoryaSkills.РЫБАЛКА) || who.isSleeping() || who.вОбмороке() || who.ordered() || who.age < this.следующая) {
             return false;
         }
         // Без удочки рыбу не ловим: раньше Боря «доставал» её из воздуха,
@@ -99,19 +102,35 @@ public final class Рыбалка implements Task {
 
     private BlockPos найтиВоду(ServerWorld мир, BlockPos центр) {
         BlockPos.Mutable к = new BlockPos.Mutable();
+        BlockPos лучшее = null;
+        double ближе = Double.MAX_VALUE;
         // Ищем воду не только на уровне ног: пруд может быть на берегу выше
         // или ниже, а раньше такой Боря не видел и «ловил» без воды.
         for (int dy = -3; dy <= 2; ++dy) {
             for (int dx = -8; dx <= 8; ++dx) {
                 for (int dz = -8; dz <= 8; ++dz) {
                     к.set(центр.getX() + dx, центр.getY() + dy, центр.getZ() + dz);
-                    if (мир.getFluidState((BlockPos)к).isIn(FluidTags.WATER)) {
-                        return к.toImmutable();
+                    if (!мир.getFluidState((BlockPos)к).isIn(FluidTags.WATER)) {
+                        continue;
+                    }
+                    // Вода в шахте/пещере под камнем — не для рыбалки: сверху
+                    // пустота и открытое небо (issue #50: «ловил в шахте»).
+                    BlockPos над = к.up();
+                    if (!мир.getFluidState(над).isEmpty() || !мир.getBlockState(над).getCollisionShape(мир, над).isEmpty()) {
+                        continue;
+                    }
+                    if (мир.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, к.getX(), к.getZ()) > к.getY() + 1) {
+                        continue;
+                    }
+                    double д = к.getSquaredDistance(центр);
+                    if (д < ближе) {
+                        ближе = д;
+                        лучшее = к.toImmutable();
                     }
                 }
             }
         }
-        return null;
+        return лучшее;
     }
 
     /** Берег рядом с водой: на него можно встать и с него добросить до воды. */
@@ -204,6 +223,10 @@ public final class Рыбалка implements Task {
         BlockPos центр = ты != null ? ты.getBlockPos() : who.getBlockPos();
         this.вода = this.найтиВоду(мир, центр);
         this.берег = this.вода == null ? null : this.найтиБерег(мир, this.вода);
+        if (this.берег == null) {
+            // Без берега ловить негде: в воду ногами не идём (issue #50).
+            this.вода = null;
+        }
         this.конец = who.age + ЛОВИТЬ_ДО;
         this.поймал = 0;
         this.сказал = false;
@@ -249,11 +272,22 @@ public final class Рыбалка implements Task {
             if (who.getWorld() instanceof ServerWorld мир) {
                 мир.playSound(null, who.getX(), who.getY(), who.getZ(),
                     SoundEvents.ENTITY_FISHING_BOBBER_THROW, SoundCategory.NEUTRAL, 0.5f, 1.0f);
+                // Настоящий FishingBobberEntity упирается в проверку
+                // владельца-игрока и самоликвидируется за тик, поэтому
+                // крючок показываем частицами на воде (issue #50).
+                мир.spawnParticles(net.minecraft.particle.ParticleTypes.FISHING,
+                    this.вода.getX() + 0.5, this.вода.getY() + 0.92, this.вода.getZ() + 0.5,
+                    3, 0.15, 0.02, 0.15, 0.0);
             }
             return;
         }
         if (who.age < this.следующийУлов) {
-            // Лёгкие подёргивания снасти.
+            // Крючок на воде виден частицами; взмах руки — раз в полторы секунды.
+            if (who.age % 20 == 0 && who.getWorld() instanceof ServerWorld мир) {
+                мир.spawnParticles(net.minecraft.particle.ParticleTypes.FISHING,
+                    this.вода.getX() + 0.5, this.вода.getY() + 0.92, this.вода.getZ() + 0.5,
+                    1, 0.08, 0.01, 0.08, 0.0);
+            }
             if (who.age % 30 == 0) {
                 who.swingHand(Hand.OFF_HAND);
             }
@@ -296,6 +330,8 @@ public final class Рыбалка implements Task {
     @Override
     public void end(BoryaEntity who) {
         who.stop();
+        // Пауза между сессиями: без неё Боря ловил по кругу без передышки.
+        this.следующая = who.age + 1800;
         this.убратьУдочку(who);
     }
 }

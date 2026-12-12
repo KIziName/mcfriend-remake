@@ -30,15 +30,17 @@ public final class Дозор implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (!BoryaSkills.есть(BoryaSkills.ДОЗОР) || !who.уДома() || who.isSleeping() || who.вОбмороке()) {
+        if (!BoryaSkills.есть(BoryaSkills.ДОЗОР) || !who.уДома() || who.isSleeping() || who.вОбмороке() || who.ordered()) {
             return false;
         }
         World world = who.getWorld();
         if (!(world instanceof ServerWorld) || !world.isNight()) {
             return false;
         }
+        // Дозор — только когда делать нечего: раньше он перебивал почти
+        // любое дело, если оно не в чёрном списке (issue #46).
         Task дело = who.tasks().current();
-        return !(дело instanceof Fight || дело instanceof Foe || дело instanceof Sleep || дело instanceof Faint);
+        return дело == null || дело instanceof NothingToDo || дело instanceof HomeIdle || дело instanceof УВхода;
     }
 
     @Override
