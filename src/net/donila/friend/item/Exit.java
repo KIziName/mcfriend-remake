@@ -46,6 +46,7 @@ extends Item {
         Surface.Exit exit = Surface.near((ServerWorld)world, where);
         if (exit != null) {
             Exit.go(walker, user, where, exit);
+            user.getItemCooldownManager().set(this, 100);
             return TypedActionResult.success(held);
         }
         Exit.say(user, "Рядом выхода нет — ищу сушу по карте мира…");
@@ -59,6 +60,7 @@ extends Item {
             }
             Exit.go(walker, user, where, far);
         }, (Executor)((ServerWorld)world).getServer());
+        user.getItemCooldownManager().set(this, 100);
         return TypedActionResult.success(held);
     }
 

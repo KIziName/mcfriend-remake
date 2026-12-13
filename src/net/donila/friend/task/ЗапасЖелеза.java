@@ -148,6 +148,10 @@ public final class ЗапасЖелеза {
         return this.плавит;
     }
 
+    void плавит(BlockPos где) {
+        this.плавит = где;
+    }
+
     public int моёВПечке() {
         return this.плавит == null ? 0 : Math.max(0, this.положил - this.забрал);
     }

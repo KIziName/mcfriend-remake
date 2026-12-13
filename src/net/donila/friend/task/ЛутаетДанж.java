@@ -123,7 +123,9 @@ public final class ЛутаетДанж implements Task {
             }
             Map<Item, Integer> до = ЛутаетДанж.содержимое(who.bag());
             Box.open((World)мир, this.сундук);
-            Box.move(ящик, who.bag(), s -> !s.isEmpty(), 16);
+            while (Box.move(ящик, who.bag(), s -> !s.isEmpty(), 16) > 0) {
+                // Берём всё, пока мешок принимает (move сам останавливается на полном).
+            }
             Box.close((World)мир, this.сундук);
             Map<Item, Integer> после = ЛутаетДанж.содержимое(who.bag());
             for (Map.Entry<Item, Integer> e : после.entrySet()) {
@@ -134,6 +136,8 @@ public final class ЛутаетДанж implements Task {
             }
             if (this.взятое.isEmpty()) {
                 this.сундук = null;
+                // Пустой/чужой сундук — больше нечего делать, не стоять до таймаута.
+                who.закончитьЛутать();
             }
             return;
         }

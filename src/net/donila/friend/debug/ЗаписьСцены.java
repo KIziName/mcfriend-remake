@@ -25,6 +25,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 
 final class ЗаписьСцены {
+    private static int поколение;
     private static final int ВБОК_X = 18;
     private static final int ВБОК_Z = 14;
     private static final int ВНИЗ = 6;
@@ -72,7 +73,9 @@ final class ЗаписьСцены {
         ЗаписьСцены.строка(String.format(Locale.ROOT, "{\"вид\":\"шапка\",\"угол\":[%d,%d,%d],\"размер\":[%d,%d,%d],\"z\":%d}", угол.getX(), угол.getY(), угол.getZ(), dx, dy, dz, я.getZ()));
         ЗаписьСцены.блоки(мир, б, true);
         McFriend.LOGGER.info("ПРОВЕРКА | запись сцены {} начата: коробка от {} размером {}×{}×{}", new Object[]{сцен, угол.toShortString(), dx, dy, dz});
+        int моё = ++поколение;
         Проверка.ждать(кто -> {
+            if (поколение != моё) return true;
             ЗаписьСцены.тик(мир, кто);
             return false;
         }, кто -> {});
@@ -162,6 +165,7 @@ final class ЗаписьСцены {
     }
 
     private static void закрыть() {
+        ++поколение;
         if (файл != null) {
             try {
                 файл.close();

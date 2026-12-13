@@ -1,13 +1,19 @@
 package net.donila.friend.neoforge;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.joml.Matrix4f;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -38,6 +44,14 @@ import java.util.function.Consumer;
 /** Client-only half of the compatibility bridge. Loaded only when Dist.CLIENT. */
 public final class ClientBridge {
     private ClientBridge() {}
+
+    // Реализация WorldRenderContext: в настоящей Fabric API это интерфейс,
+    // класс-стаб ронял рендереры IncompatibleClassChangeError (issue #57).
+    private record КонтекстРендера(PoseStack matrixStack, MultiBufferSource consumers, ClientLevel world, Camera camera, float tickDelta)
+            implements net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext {
+        @Override public Matrix4f projectionMatrix() { return RenderSystem.getProjectionMatrix(); }
+        @Override public Matrix4f positionMatrix() { return matrixStack.last().pose(); }
+    }
 
     public static final List<net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.StartTick> CLIENT_TICK_PRE = new ArrayList<>();
     public static final List<net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick> CLIENT_TICK_POST = new ArrayList<>();
@@ -93,9 +107,9 @@ public final class ClientBridge {
         });
         bus.addListener(RenderLevelStageEvent.class, e -> {
             if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
-            var ctx = new net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext(
-                    e.getPoseStack(), e.getCamera(), Minecraft.getInstance().level,
-                    Minecraft.getInstance().renderBuffers().bufferSource(), 0.0f);
+            var ctx = new КонтекстРендера(e.getPoseStack(),
+                    Minecraft.getInstance().renderBuffers().bufferSource(), Minecraft.getInstance().level,
+                    e.getCamera(), 0.0f);
             for (var c : WORLD_RENDER) {
                 try { c.afterEntities(ctx); }
                 catch (Throwable t) { McFriendNeoForge.LOGGER.error("mcfriend world render failed", t); }

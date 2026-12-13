@@ -49,7 +49,8 @@ public final class Животноводство implements Task {
             return false;
         }
         List<AnimalEntity> звери = this.рядом((ServerWorld)world, ты);
-        return this.пара(звери) != null && this.еда(who, звери) >= 0;
+        AnimalEntity[] пара = this.пара(звери);
+        return пара != null && this.еда(who, пара[0], пара[1]) >= 0;
     }
 
     private static int уровень() {
@@ -86,13 +87,18 @@ public final class Животноводство implements Task {
         boolean накормил = false;
         for (int i = 0; i < пар; ++i) {
             AnimalEntity[] пара = this.пара(звери);
-            int слот = this.еда(who, звери);
+            int слот = пара == null ? -1 : this.еда(who, пара[0], пара[1]);
             if (пара == null || слот < 0) {
                 break;
             }
-            who.bag().removeStack(слот, 1);
             пара[0].lovePlayer(ты);
+            boolean первый = пара[0].isInLove();
             пара[1].lovePlayer(ты);
+            boolean второй = пара[1].isInLove();
+            if (!первый && !второй) {
+                break;
+            }
+            who.bag().removeStack(слот, 1);
             звери.remove(пара[0]);
             звери.remove(пара[1]);
             ++this.сделано;
@@ -132,16 +138,11 @@ public final class Животноводство implements Task {
         return null;
     }
 
-    private int еда(BoryaEntity who, List<AnimalEntity> звери) {
+    private int еда(BoryaEntity who, AnimalEntity а, AnimalEntity б) {
         for (int i = 0; i < who.bag().size(); ++i) {
             ItemStack еда = who.bag().getStack(i);
-            if (еда.isEmpty()) {
-                continue;
-            }
-            for (AnimalEntity з : звери) {
-                if (з.isBreedingItem(еда)) {
-                    return i;
-                }
+            if (!еда.isEmpty() && а.isBreedingItem(еда) && б.isBreedingItem(еда)) {
+                return i;
             }
         }
         return -1;

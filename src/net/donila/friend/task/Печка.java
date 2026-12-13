@@ -184,7 +184,11 @@ public final class Печка {
     static BlockPos выбрать(BoryaEntity who, ServerWorld мир, BlockPos уДома) {
         ЗапасЖелеза ж = who.запасЖелеза();
         if (ж.плавит() != null) {
-            return Печка.тут(мир, ж.плавит()) != null ? ж.плавит() : null;
+            if (Печка.тут(мир, ж.плавит()) != null) {
+                return ж.плавит();
+            }
+            // Печь исчезла — забываем её и ищем дальше, а не возвращаем null вечно.
+            ж.плавит(null);
         }
         BlockPos своя = ж.печка();
         if (своя != null && мир.canSetBlock(своя)) {
@@ -214,11 +218,16 @@ public final class Печка {
     }
 
     static boolean поставить(BoryaEntity who, ServerWorld мир, BlockPos где) {
-        if (!ДеревянныеВещи.можноПоставить(мир, who, где) || Toss.take(who.bag(), new ItemStack((ItemConvertible)Items.FURNACE), 1).isEmpty()) {
+        // Порядок важен: сначала место и освобождение — и только потом
+        // берём печку из мешка. И ломаем стоящее с дропом, чтобы не потерять.
+        if (!ДеревянныеВещи.можноПоставить(мир, who, где)) {
             return false;
         }
-        if (!мир.getBlockState(где).isAir()) {
-            мир.breakBlock(где, false, (Entity)who);
+        if (!мир.getBlockState(где).isAir() && !мир.breakBlock(где, true, who)) {
+            return false;
+        }
+        if (Toss.take(who.bag(), new ItemStack((ItemConvertible)Items.FURNACE), 1).isEmpty()) {
+            return false;
         }
         Direction к = Direction.getFacing((double)(who.getX() - ((double)где.getX() + 0.5)), (double)0.0, (double)(who.getZ() - ((double)где.getZ() + 0.5)));
         BlockState s = (BlockState)Blocks.FURNACE.getDefaultState().with((Property)AbstractFurnaceBlock.FACING, (Comparable)(к.getAxis().isHorizontal() ? к : Direction.NORTH));
@@ -384,7 +393,10 @@ public final class Печка {
         for (ServerPlayerEntity игрок : мир.getPlayers()) {
             if (игрок.isSpectator() || !игрок.isAlive()) continue;
             double д = игрок.squaredDistanceTo(центр);
-            if (игрок.currentScreenHandler instanceof AbstractFurnaceScreenHandler && д <= ближеМеню) {
+            // Важен именно этот BlockEntity печи, а не любой открытый furnace-меню:
+            // с другом рядом можно ошибиться, чья печка открыта.
+            if (игрок.currentScreenHandler instanceof AbstractFurnaceScreenHandler меню
+                    && меню.getSlot(0).inventory == мир.getBlockEntity(p) && д <= ближеМеню) {
                 ближеМеню = д;
                 сМеню = игрок;
             }

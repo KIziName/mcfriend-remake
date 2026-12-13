@@ -20,6 +20,9 @@ public final class Оффлайн implements Task {
     private BlockPos центр;
     private int начал;
     private boolean сказал;
+    private double прошлыйX;
+    private double прошлыйZ;
+    private double путьЗаОкно;
 
     @Override
     public String name() {
@@ -57,6 +60,9 @@ public final class Оффлайн implements Task {
     public void begin(BoryaEntity who) {
         this.начал = who.age;
         this.сказал = false;
+        this.прошлыйX = who.getX();
+        this.прошлыйZ = who.getZ();
+        this.путьЗаОкно = 0.0;
         this.центр = who.дом().дом() != null
             ? BlockPos.ofFloored(who.дом().дом().x(), who.дом().дом().низ(), who.дом().дом().z())
             : who.getBlockPos();
@@ -67,15 +73,29 @@ public final class Оффлайн implements Task {
         if (!this.сказал) {
             this.сказал = Remark.сказать(who, Lines.ОФФЛАЙН, this);
         }
+        double шаг = Math.hypot(who.getX() - this.прошлыйX, who.getZ() - this.прошлыйZ);
+        if (шаг < 2.0) {
+            this.путьЗаОкно += шаг;
+        }
+        this.прошлыйX = who.getX();
+        this.прошлыйZ = who.getZ();
         if (who.age % 100 == 0) {
             int x = this.центр.getX() + who.getRandom().nextInt(17) - 8;
             int z = this.центр.getZ() + who.getRandom().nextInt(17) - 8;
-            who.WalkTo(new BlockPos(x, this.центр.getY(), z));
+            BlockPos куда = new BlockPos(x, this.центр.getY(), z);
+            if (!who.WalkTo(куда)) {
+                McFriend.LOGGER.info("Боря: оффлайн — до {} не дойти, топчусь", куда.toShortString());
+            }
         }
+        // Очки — только за реально пройденный путь (>=8 бл за 10 с),
+        // а не за сам факт окна: телепорт-догон и топтание не засчитываются.
         if (who.age % 200 == 0) {
-            FightProgress.добавитьОпыт(1);
-            MineProgress.добавитьОпыт(1);
-            McFriend.LOGGER.info("Боря: тренируется без тебя — очки навыков копятся");
+            if (this.путьЗаОкно >= 8.0) {
+                FightProgress.добавитьОпыт(1);
+                MineProgress.добавитьОпыт(1);
+                McFriend.LOGGER.info("Боря: тренируется без тебя — прошёл {} бл, очки копятся", String.format(java.util.Locale.ROOT, "%.1f", this.путьЗаОкно));
+            }
+            this.путьЗаОкно = 0.0;
         }
     }
 
