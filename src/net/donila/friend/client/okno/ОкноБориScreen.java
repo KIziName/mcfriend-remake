@@ -166,6 +166,7 @@ implements ScreenHandlerProvider<ОкноБори> {
         this.menu = menu;
         МирКопия.ОН.очистить();
         СуществаВОкне.очистить();
+        МирКопия.применитьОтложенный();
     }
 
     @Override

@@ -40,6 +40,10 @@ final class КСундуку {
     }
 
     void начать(BoryaEntity who, BlockPos сундук, long сейчас) {
+        // Не теряем ссылку на открытый предыдущий сундук (issue #54).
+        if (who.getWorld() instanceof ServerWorld мир) {
+            this.закрыть(мир);
+        }
         this.сундук = сундук;
         this.шагС = сейчас;
         this.уСундука = false;
@@ -65,6 +69,7 @@ final class КСундуку {
             if (!this.подойти(who, this.сундук, 1.8)) {
                 if (сейчас - this.шагС > 1200L || this.неВышло >= 3) {
                     McFriend.LOGGER.info("Боря: инвентарь — до сундука {} не дошёл", this.сундук.toShortString());
+                    this.стоп(who);
                     return Итог.НЕ_ДОШЁЛ;
                 }
                 return Итог.ИДЁТ;
@@ -82,13 +87,16 @@ final class КСундуку {
             return Итог.ИДЁТ;
         }
         if (!this.переложил) {
-            Inventory ящик = Box.at((World)мир, this.сундук);
-            int n = ящик == null ? 0 : Лишнее.положить(who, ящик);
-            this.положено += n;
-            McFriend.LOGGER.info("Боря: инвентарь — положил лишнее в сундук {}: {} шт., лишнего осталось мест {}", new Object[]{this.сундук.toShortString(), n, Лишнее.мест(who)});
-            who.swingHand(Hand.MAIN_HAND);
-            this.переложил = true;
-            this.паузаДо = сейчас + 10L;
+            try {
+                Inventory ящик = Box.at((World)мир, this.сундук);
+                int n = ящик == null ? 0 : Лишнее.положить(who, ящик);
+                this.положено += n;
+                McFriend.LOGGER.info("Боря: инвентарь — положил лишнее в сундук {}: {} шт., лишнего осталось мест {}", new Object[]{this.сундук.toShortString(), n, Лишнее.мест(who)});
+            } finally {
+                who.swingHand(Hand.MAIN_HAND);
+                this.переложил = true;
+                this.паузаДо = сейчас + 10L;
+            }
             return Итог.ИДЁТ;
         }
         this.закрыть(мир);

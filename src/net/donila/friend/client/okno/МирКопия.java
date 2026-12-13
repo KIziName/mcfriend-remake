@@ -49,9 +49,27 @@ implements BlockRenderView {
     private МирКопия() {
     }
 
+    private static ОкноБориМир отложенный;
+
     static void принять(ОкноБориМир м) {
         MinecraftClient игра = MinecraftClient.getInstance();
-        if (игра.world == null || !(игра.currentScreen instanceof ОкноБориScreen)) {
+        if (игра.world == null) {
+            return;
+        }
+        if (!(игра.currentScreen instanceof ОкноБориScreen)) {
+            // Пакет пришёл раньше экрана: сервер уже записал чанки как
+            // отправленные и повторно не шлёт — без буфера окно пустое.
+            отложенный = м;
+            return;
+        }
+        ОН.взять(м, (Registry<Biome>)игра.world.getRegistryManager().get(RegistryKeys.BIOME));
+    }
+
+    static void применитьОтложенный() {
+        ОкноБориМир м = отложенный;
+        отложенный = null;
+        MinecraftClient игра = MinecraftClient.getInstance();
+        if (м == null || игра.world == null) {
             return;
         }
         ОН.взять(м, (Registry<Biome>)игра.world.getRegistryManager().get(RegistryKeys.BIOME));

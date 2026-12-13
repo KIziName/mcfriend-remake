@@ -143,12 +143,12 @@ implements Task {
     @Override
     public void end(BoryaEntity who) {
         Получил.убратьИзРуки(who);
-        // Возвращаем то, что лежало в левой руке до показа подарка.
-        if (!this.былоВЛевой.isEmpty()) {
-            who.equipStack(EquipmentSlot.OFFHAND, this.былоВЛевой);
-            who.setEquipmentDropChance(EquipmentSlot.OFFHAND, ВЫПАДЕТ);
-            this.былоВЛевой = ItemStack.EMPTY;
-        }
+        // Возвращаем левую руку всегда — даже если там было пусто: иначе
+        // подарок (цветок/еда/блок) остаётся в руке с шансом выпадения 0,
+        // а убратьИзРуки чистит только мечи/топоры/инструменты (issue #54).
+        who.equipStack(EquipmentSlot.OFFHAND, this.былоВЛевой);
+        who.setEquipmentDropChance(EquipmentSlot.OFFHAND, ВЫПАДЕТ);
+        this.былоВЛевой = ItemStack.EMPTY;
         Gaze.отпустить(who, this.рука);
         Gaze.отпустить(who, this.ты);
         this.ты = null;

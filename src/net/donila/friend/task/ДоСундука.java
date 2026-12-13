@@ -30,6 +30,11 @@ final class ДоСундука {
     }
 
     void начать(BoryaEntity who, BlockPos сундук) {
+        // Не теряем ссылку на открытый предыдущий сундук: закрываем его,
+        // иначе он остаётся открытым в мире (issue #54).
+        if (this.сундук != null && (this.шаг == 1 || this.шаг == 2) && who.getWorld() instanceof ServerWorld мир) {
+            Box.close((World)мир, this.сундук);
+        }
         this.сундук = сундук;
         this.шаг = 0;
         this.пауза = 0;
@@ -60,6 +65,7 @@ final class ДоСундука {
                 return Итог.ИДЁТ;
             }
             if (who.age - this.начал > 1200) {
+                this.стоп(who);
                 return Итог.НЕ_ДОШЁЛ;
             }
             this.посылка.к(who, this.сундук, Vec3d.ofCenter((Vec3i)this.сундук), 1.5);
@@ -71,15 +77,18 @@ final class ДоСундука {
             return Итог.ИДЁТ;
         }
         if (this.шаг == 1) {
-            Inventory ящик = Box.at((World)мир, this.сундук);
-            if (ящик != null) {
-                дело.accept(ящик);
-                ящик.markDirty();
-                who.bag().markDirty();
+            try {
+                Inventory ящик = Box.at((World)мир, this.сундук);
+                if (ящик != null) {
+                    дело.accept(ящик);
+                    ящик.markDirty();
+                    who.bag().markDirty();
+                }
+            } finally {
+                who.swingHand(Hand.MAIN_HAND);
+                this.шаг = 2;
+                this.пауза = 10;
             }
-            who.swingHand(Hand.MAIN_HAND);
-            this.шаг = 2;
-            this.пауза = 10;
             return Итог.ИДЁТ;
         }
         Box.close((World)мир, this.сундук);
@@ -91,7 +100,11 @@ final class ДоСундука {
         if (this.сундук != null && (this.шаг == 1 || this.шаг == 2)) {
             Box.close((World)мир, this.сундук);
         }
+        this.сундук = null;
         this.шаг = 0;
+        this.пауза = 0;
+        this.начал = 0;
+        this.посылка.сброс();
     }
 
     void стоп(BoryaEntity who) {

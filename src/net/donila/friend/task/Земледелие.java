@@ -19,6 +19,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** Боря помогает на грядках: убирает спелые культуры и подсаживает семена. */
@@ -85,11 +86,32 @@ public final class Земледелие implements Task {
         ServerWorld мир = (ServerWorld)who.getWorld();
         PlayerEntity ты = мир.getClosestPlayer((Entity)who, this.дальность());
         BlockPos центр = ты != null && !ты.isSpectator() ? ты.getBlockPos() : who.getBlockPos();
-        BlockPos цель = this.найти(мир, центр, true);
+        BlockPos цель = this.найти(мир, who.getBlockPos(), true);
         if (цель == null) {
-            цель = this.найти(мир, центр, false);
+            цель = this.найти(мир, who.getBlockPos(), false);
         }
         if (цель == null) {
+            // Грядок рядом с самим Борей нет — идём к грядкам у игрока пешком.
+            цель = this.найти(мир, центр, true);
+            if (цель == null) {
+                цель = this.найти(мир, центр, false);
+            }
+            if (цель != null) {
+                who.WalkTo(цель);
+            }
+            return;
+        }
+        // Работаем только вблизи и с прямой видимостью: раньше урожай
+        // собирался через стены и с другого конца огорода (issue #55).
+        Vec3d глаза = who.getEyePos();
+        Vec3d центрЦели = Vec3d.ofCenter(цель);
+        if (глаза.distanceTo(центрЦели) > 4.0) {
+            who.WalkTo(цель);
+            return;
+        }
+        var луч = мир.raycast(new net.minecraft.world.RaycastContext(глаза, центрЦели, net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, who));
+        if (луч.getType() != net.minecraft.util.hit.HitResult.Type.MISS && !луч.getBlockPos().equals(цель)) {
+            who.WalkTo(цель);
             return;
         }
         BlockState state = мир.getBlockState(цель);

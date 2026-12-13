@@ -35,6 +35,7 @@ public final class Инвентарь {
     private long смотрелВ = -4611686018427387904L;
     private ItemEntity некудаПро;
     private long некудаДо;
+    private ItemEntity залогированПро;
     static final int НЕКУДА_ПЕРЕРЫВ = 100;
 
     public Запрос запрос() {
@@ -80,6 +81,7 @@ public final class Инвентарь {
         if (!Лишнее.забит(who)) {
             this.предупредил = false;
             this.запрос = null;
+            this.залогированПро = null;
             return;
         }
         long сейчас = мир.getTime();
@@ -109,7 +111,11 @@ public final class Инвентарь {
         String что = e.getStack().getName().getString();
         if (сундук != null && (кнопка || !подарок)) {
             this.запрос = new Запрос(e, сейчас, даль, кнопка);
-            McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}", new Object[]{что, сундук.toShortString(), кнопка ? " (с «Иди за мной», догоню)" : ""});
+            // Не спамим лог каждые 40 тиков про тот же предмет (issue #54).
+            if (e != this.залогированПро) {
+                this.залогированПро = e;
+                McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает — схожу разгрузиться в сундук {}{}", new Object[]{что, сундук.toShortString(), кнопка ? " (с «Иди за мной», догоню)" : ""});
+            }
             return;
         }
         if (сундук != null) {

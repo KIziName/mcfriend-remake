@@ -202,6 +202,12 @@ public final class МирВокругБори {
         int sy = ChunkSectionPos.getSectionCoord((int)боря.getBlockY());
         int sz = ChunkSectionPos.getSectionCoord((int)боря.getBlockZ());
         long сейчас = мир.getTime();
+        // Раз в 10 с — полная переотправка: если какой-то пакет потерялся
+        // (пришёл до открытия экрана), дельта уже не дошлёт эти чанки сама.
+        if (сейчас - было.полнаяВ >= 200L || сейчас < было.полнаяВ) {
+            было.полнаяВ = сейчас;
+            было.куски.clear();
+        }
         long стоит = боря.getBlockPos().asLong();
         boolean bl = залил = было.видно == null || было.видноГде != стоит || сейчас - было.видноВ >= 20L || сейчас < было.видноВ;
         if (залил) {
@@ -379,6 +385,7 @@ public final class МирВокругБори {
     public static final class Послано {
         int боря = -1;
         RegistryKey<World> мир;
+        long полнаяВ;
         final Map<Long, Integer> куски = new HashMap<Long, Integer>();
         Видно видно;
         long видноГде = Long.MIN_VALUE;
