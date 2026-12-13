@@ -146,7 +146,6 @@ implements ClientModInitializer {
         lowGraphicsKey = KeyBindingHelper.registerKeyBinding((KeyBinding)new KeyBinding("key.mcfriend.low_graphics", InputUtil.Type.KEYSYM, 71, "category.mcfriend"));
         revealSkillsKey = KeyBindingHelper.registerKeyBinding((KeyBinding)new KeyBinding("key.mcfriend.reveal_skills", InputUtil.Type.KEYSYM, 80, "category.mcfriend"));
         ОкноБориКлиент.register();
-        RescueMarkerHud.register();
         ClientPlayNetworking.registerGlobalReceiver(net.donila.friend.skills.НавыкиСеть.Зеркало.TYPE, (payload, context) -> context.client().execute(() -> WorldSkills.принятьЗеркало(payload.тег())));
         WorldSkills.ОТПРАВКА = (что, арг) -> {
             if (ClientPlayNetworking.canSend(net.donila.friend.skills.НавыкиСеть.Действие.TYPE)) {
@@ -306,6 +305,9 @@ implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(PlacedRenderer::render);
         WorldRenderEvents.AFTER_ENTITIES.register(BedPawRenderer::render);
         WorldRenderEvents.AFTER_ENTITIES.register(ВерстакПризрак::render);
+        // В самом конце инициализации: если что-то здесь упадёт на портах,
+        // клавиши и обработчики выше уже зарегистрированы (issue #53).
+        RescueMarkerHud.register();
         // Последним: английские копии клиентских команд (/отметка → /mark …).
         net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register((команды, среда) -> net.donila.friend.talk.КомандыEn.зеркала(команды));
     }

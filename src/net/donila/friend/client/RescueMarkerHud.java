@@ -52,7 +52,10 @@ public final class RescueMarkerHud {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (!live(client) || --ttl <= 0) clear();
         });
-        WorldRenderEvents.LAST.register(RescueMarkerHud::project);
+        // AFTER_ENTITIES, не LAST: в стабах портов Forge/NeoForge поля LAST
+        // нет, и NoSuchFieldError на этой строке ронял всю дальнейшую
+        // инициализацию клиента — клавиши R/K/B/G умирали (issue #53).
+        WorldRenderEvents.AFTER_ENTITIES.register(RescueMarkerHud::project);
         HudRenderCallback.EVENT.register((draw, tick) -> render(draw));
     }
 

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.149'
 }
 
-version = '1.5.25'
+version = '1.5.26'
 group = 'net.donila'
 
 base {

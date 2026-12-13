@@ -507,7 +507,7 @@ public final class Кирка {
     }
 
     static boolean рудаЛи(ServerWorld мир, BlockPos б, Жила жила) {
-        return жила != null && Кирка.рудаЛи(мир, б, жила)
+        return жила != null && Кирка.рудаЛи(мир, б, жила.какая)
                 && ПодЗемлёй.sameOre(жила.образец, мир.getBlockState(б));
     }
 

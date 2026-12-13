@@ -3,7 +3,9 @@ package net.fabricmc.fabric.api.client.rendering.v1;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix4f;
 
 public final class WorldRenderContext {
     private final PoseStack poseStack;
@@ -25,4 +27,8 @@ public final class WorldRenderContext {
     public ClientLevel world() { return level; }
     public MultiBufferSource consumers() { return consumers; }
     public float tickDelta() { return tickDelta; }
+    // В Fabric API контекст отдаёт матрицы кадра; на порте берём текущие
+    // из RenderSystem (RescueMarkerHud на них проецирует маяк, issue #53).
+    public Matrix4f projectionMatrix() { return RenderSystem.getProjectionMatrix(); }
+    public Matrix4f positionMatrix() { return this.poseStack.last().pose(); }
 }
