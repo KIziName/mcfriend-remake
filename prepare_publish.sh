@@ -25,7 +25,12 @@ echo "=== проверка контрольных сумм ==="
 sha256sum -c SHA256.txt
 echo "=== проверка целостности ZIP ==="
 for j in mcfriend-$VERSION-1.21.1-*.jar; do
-    unzip -t "$j" > /dev/null && echo "$j: OK ($(unzip -l "$j" | grep -c '\.class') классов)"
+    if unzip -t "$j" > /dev/null 2>&1; then
+        echo "$j: OK ($(unzip -l "$j" | grep -c '\.class') классов)"
+    else
+        echo "$j: БИТЫЙ" >&2
+        exit 1
+    fi
 done
 
 cat > ЧИТАТЬ_ПЕРЕД_ПУБЛИКАЦИЕЙ.txt <<EOF

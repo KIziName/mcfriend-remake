@@ -165,15 +165,15 @@ public final class Tasks {
             this.drop(who, "кончилось само", false);
             who.освободился();
         }
-        int индекс = -1;
         for (Task task : this.all) {
-            ++индекс;
             if (this.current != null && task.rank() <= this.current.rank()) break;
             if (task == ended) continue;
             // В простое этот цикл опрашивал claims() всех ~70 задач каждый тик.
-            // Низкие ранги теперь опрашиваются по очереди раз в 10 тиков
-            // (задержка реакции ≤0.5 с), срочные ранги — каждый тик как раньше.
-            if (task.rank() < 30 && (who.age + индекс) % 10 != 0) continue;
+            // Низкие ранги опрашиваются раз в 10 тиков (задержка ≤0.5 с),
+            // срочные — каждый тик. Сдвиг по индексу не используем: у задач
+            // бывают свои гейты по age (Sleep — age%20, Afar — age%4), и
+            // смещённый опрос с ними не совпадал никогда (issue #63).
+            if (task.rank() < 30 && who.age % 10 != 0) continue;
             if (!task.claims(who)) continue;
             if (this.current != null && this.current.держит(who) && task.rank() < 60) break;
             this.вытесняет = task;

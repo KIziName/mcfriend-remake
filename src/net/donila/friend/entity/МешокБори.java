@@ -184,14 +184,27 @@ extends SimpleInventory {
     }
 
     public void setStack(int slot, ItemStack stack) {
-        if (slot < 0 || slot >= 44 || МешокБори.годится(slot, stack)) {
+        if (slot < 0 || slot >= 44) {
+            McFriend.LOGGER.warn("Мешок: setStack вне границ: {}", slot);
+            return;
+        }
+        if (МешокБори.годится(slot, stack)) {
             super.setStack(slot, stack);
             return;
         }
-        this.getHeldStacks().set(slot, ItemStack.EMPTY);
+        // Новый предмет в этот слот не годится: раскладываем его по своим
+        // местам, а старое содержимое слота не трогаем (issue #61). Раньше
+        // слот очищался до раскладки — при неудаче старый предмет пропадал.
         ItemStack некуда = this.разложить(stack);
         if (!некуда.isEmpty()) {
-            this.getHeldStacks().set(slot, некуда);
+            ItemStack старое = (ItemStack)this.getHeldStacks().get(slot);
+            if (старое.isEmpty()) {
+                // Слот пуст — остаток хотя бы не потеряется, прибрать() разложит.
+                this.getHeldStacks().set(slot, некуда);
+            } else {
+                McFriend.LOGGER.warn("Мешок: setStack({}) — не влезло {}, слот занят {}",
+                        slot, некуда.getName().getString(), старое.getName().getString());
+            }
         }
         this.markDirty();
     }

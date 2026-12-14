@@ -4,7 +4,7 @@
 # обычный build/libs/mcfriend-X.jar, компиляция падает на первом же
 # обращении к классу игры («cannot access class_1299»).
 #
-# Запуск: bash tools/make_named_jar.sh 1.5.28
+# Запуск: bash tools/make_named_jar.sh 1.5.29
 # Кладёт tools-копии в neoforge/tools/ и forge/tools/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
