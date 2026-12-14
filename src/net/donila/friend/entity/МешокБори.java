@@ -5,6 +5,7 @@ package net.donila.friend.entity;
 
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.item.Чары;
 import net.donila.friend.skills.OpenSkills;
@@ -117,6 +118,9 @@ extends SimpleInventory {
         }
         if (s.isOf(Items.SHIELD)) {
             return 34;
+        }
+        if (Compat.этоПушка(s)) {
+            return 31;
         }
         return МешокБори.блок(s) ? 35 : -1;
     }

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.donila.friend.box.Box;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.box.Сортировка;
 import net.donila.friend.box.Сундуки;
 import net.donila.friend.drop.Toss;
@@ -79,6 +80,9 @@ public final class Лишнее {
     }
 
     static boolean твоёИлиНужное(BoryaEntity who, ItemStack s) {
+        if (Compat.защищено(s)) {
+            return true;
+        }
         if (s.isIn(ItemTags.BEDS)) {
             return true;
         }

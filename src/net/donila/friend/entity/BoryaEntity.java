@@ -19,6 +19,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.WeatherPanel;
@@ -313,6 +314,7 @@ Speaks {
     private String ответПроводить = "";
     private boolean отказалиПроводить;
     private final Снаряжение снаряжение = new Снаряжение();
+    private final Compat совместимость = new Compat();
     private final ПодЗемлёй подЗемлёй = new ПодЗемлёй();
     private final Кирка кирка = new Кирка();
     private final Постройки постройки = new Постройки();
@@ -2887,6 +2889,7 @@ Speaks {
         this.долгийБег.tick(this);
         this.tasks.tick(this);
         this.снаряжение.тик(this);
+        this.совместимость.tick(this);
         this.запасБлоков.тик(this);
         this.запасДерева.тик(this);
         this.запасЖелеза.тик(this);

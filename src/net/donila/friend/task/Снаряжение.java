@@ -6,6 +6,7 @@ package net.donila.friend.task;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -86,6 +87,9 @@ public final class Снаряжение {
 
     public static int ступеньМеча(ItemStack чем) {
         Item item;
+        if (Compat.этоПушка(чем)) {
+            return 3;
+        }
         if (!чем.isEmpty() && чем.getItem() instanceof net.minecraft.item.MaceItem) {
             return 5;
         }
@@ -126,6 +130,9 @@ public final class Снаряжение {
     }
 
     public static boolean умеетОружие(ItemStack оружие) {
+        if (Compat.этоПушка(оружие)) {
+            return true;
+        }
         if (оружие.getItem() instanceof net.minecraft.item.MaceItem) {
             return умеетНаСтенде >= 5 || OpenSkills.открыт("fight", "булава");
         }
@@ -312,6 +319,9 @@ public final class Снаряжение {
     static float уронБезЧар(ItemStack меч) {
         float f;
         Item item = меч.getItem();
+        if (Compat.этоПушка(меч)) {
+            return 7.0f;
+        }
         if (item instanceof net.minecraft.item.MaceItem) {
             return 12.0f;
         }

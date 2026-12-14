@@ -50,6 +50,12 @@ public class Settings {
     public boolean ownerOnly = true;
     // Лёгкая графика для слабых ПК: без blur/framebuffer и тяжёлого шейдера окна.
     public boolean lowGraphics = false;
+    /**
+     * Совместимость с чужими модами (TaCZ, Create, Sophisticated Backpacks,
+     * Aeronautics): Боря держит их оружие, носит рюкзак и реагирует фразами.
+     * false — он этих предметов не замечает (issue #41).
+     */
+    public boolean compatMods = true;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static Settings current;
     public double idleStandMinSeconds = 4.0;
