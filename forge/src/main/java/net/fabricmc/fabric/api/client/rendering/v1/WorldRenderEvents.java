@@ -8,5 +8,5 @@ public final class WorldRenderEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final Event<AfterEntities> AFTER_ENTITIES = Event.of((List) ClientBridge.WORLD_RENDER);
 
-    public interface AfterEntities extends java.util.function.Consumer<WorldRenderContext> {}
+    public interface AfterEntities { void afterEntities(WorldRenderContext context); }
 }

@@ -5,7 +5,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
-version = '1.5.32'
+version = '1.5.33'
 group = 'net.donila'
 
 base {
@@ -64,7 +64,7 @@ dependencies {
     patcherImplementation 'org.ow2.asm:asm:9.9.1'
     patcherImplementation 'com.google.code.gson:gson:2.10.1'
     // Переименованная игровая логика (Yarn -> Mojang) нужна только для компиляции шимов.
-    compileOnly files(layout.buildDirectory.file('remapped/mcfriend-game-patched.jar'))
+    compileOnly files(layout.buildDirectory.file('remapped/mcfriend-game.jar'))
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -85,13 +85,17 @@ processResources {
 
 // Полная игровая логика сохраняется как байткод: tiny-remapper переводит
 // Yarn-имена уже скомпилированного Fabric-мода в маппинки Mojang (Forge).
+// yarn-to-mojang.tiny — карта NeoForge-подпроекта (named->mojang, полная);
+// -full собран из Yarn v1, где у полей EntityAttributes нет named-имён, и
+// GENERIC_* остаются немаплеными (NoSuchFieldError), а forge-local v2-tiny
+// даёт Unfixable conflicts в tiny-remapper.
 def remappedGame = layout.buildDirectory.file('remapped/mcfriend-game.jar')
 
 tasks.register('remapGame', JavaExec) {
     classpath = configurations.tinyRemapper
     mainClass = 'net.fabricmc.tinyremapper.Main'
     inputs.file file("tools/mcfriend-${version}-named.jar")
-    inputs.file file('tools/yarn-to-mojang-full.tiny')
+    inputs.file file("../neoforge/tools/yarn-to-mojang.tiny")
     inputs.file file('../neoforge/tools/minecraft-named-stubs-1.21.1.jar')
     outputs.file remappedGame
     // tiny-remapper дописывает в существующий выходной JAR: delete до старта,
@@ -100,7 +104,7 @@ tasks.register('remapGame', JavaExec) {
     args = [
         file("tools/mcfriend-${version}-named.jar").absolutePath,
         remappedGame.get().asFile.absolutePath,
-        file('tools/yarn-to-mojang-full.tiny').absolutePath,
+        file('../neoforge/tools/yarn-to-mojang.tiny').absolutePath,
         'named', 'mojang',
         // Клиентские миксины должны получить Mojang-имена @Mixin/@Invoker (issue #20).
         // Classpath обязателен: без него tiny-remapper оставляет в аннотациях
@@ -110,27 +114,17 @@ tasks.register('remapGame', JavaExec) {
     ]
 }
 
-def patchedGame = layout.buildDirectory.file('remapped/mcfriend-game-patched.jar')
-
-tasks.register('patchGame', JavaExec) {
-    dependsOn tasks.named('remapGame')
-    classpath = sourceSets.patcher.runtimeClasspath
-    mainClass = 'GamePatcher'
-    inputs.file remappedGame
-    inputs.file file('tools/member-map.json')
-    outputs.file patchedGame
-    args = [remappedGame.get().asFile.absolutePath,
-            patchedGame.get().asFile.absolutePath,
-            file('tools/member-map.json').absolutePath]
-}
+// GamePatcher (member-map.json) больше не нужен: карта NeoForge-подпроекта
+// переименовывает членов целиком, а патчер по глобальным именам поверх неё
+// портил уже правильные Mojang-имена (keySet -> propertySet, NoSuchMethodError).
 
 tasks.named('compileJava') {
-    dependsOn tasks.named('patchGame')
+    dependsOn tasks.named('remapGame')
 }
 
 tasks.named('jar') {
-    dependsOn tasks.named('patchGame')
-    from(zipTree(patchedGame)) {
+    dependsOn tasks.named('remapGame')
+    from(zipTree(remappedGame)) {
         exclude 'fabric.mod.json', 'mcfriend.mixins.json', 'mcfriend.client.mixins.json', 'LICENSE_mcfriend'
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

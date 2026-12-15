@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import java.util.List;
-import java.util.function.BiConsumer;
 
 public final class ServerLivingEntityEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -13,6 +12,9 @@ public final class ServerLivingEntityEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final Event<AfterDeath> AFTER_DEATH = Event.of((List) Bridge.AFTER_DEATH);
 
-    public interface AfterDamage extends Bridge.Tri<LivingEntity, DamageSource, Float> {}
-    public interface AfterDeath extends BiConsumer<LivingEntity, DamageSource> {}
+    public interface AfterDamage {
+        void afterDamage(LivingEntity entity, DamageSource source, float baseDamageTaken, float damageTaken, boolean blocked);
+    }
+
+    public interface AfterDeath { void afterDeath(LivingEntity entity, DamageSource source); }
 }

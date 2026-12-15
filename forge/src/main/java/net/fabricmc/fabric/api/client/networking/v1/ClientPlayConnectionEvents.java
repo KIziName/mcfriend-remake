@@ -5,11 +5,12 @@ import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import java.util.List;
-import java.util.function.BiConsumer;
 
 public final class ClientPlayConnectionEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final Event<Disconnect> DISCONNECT = Event.of((List) ClientBridge.CLIENT_DISCONNECT);
 
-    public interface Disconnect extends BiConsumer<ClientPacketListener, Minecraft> {}
+    public interface Disconnect {
+        void onPlayDisconnect(ClientPacketListener handler, Minecraft client);
+    }
 }

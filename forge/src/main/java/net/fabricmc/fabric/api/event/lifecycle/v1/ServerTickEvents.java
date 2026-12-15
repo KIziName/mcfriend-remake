@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import java.util.List;
-import java.util.function.Consumer;
 
 public final class ServerTickEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
@@ -15,7 +14,7 @@ public final class ServerTickEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final Event<EndWorldTick> END_WORLD_TICK = Event.of((List) Bridge.WORLD_TICK_POST);
 
-    public interface StartTick extends Consumer<MinecraftServer> {}
-    public interface EndTick extends Consumer<MinecraftServer> {}
-    public interface EndWorldTick extends Consumer<ServerLevel> {}
+    public interface StartTick { void onStartTick(MinecraftServer server); }
+    public interface EndTick { void onEndTick(MinecraftServer server); }
+    public interface EndWorldTick { void onEndTick(ServerLevel world); }
 }

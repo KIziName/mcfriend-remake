@@ -1,9 +1,9 @@
 /*
- * Атрибуты мобов: на Fabric создаются сразу, на NeoForge — лениво.
+ * Атрибуты мобов: на Fabric создаются сразу, на NeoForge/Forge — лениво.
  *
  * Fabric-код собирает DefaultAttributeContainer.Builder прямо в
- * onInitialize, а NeoForge привязывает свои держатели атрибутов
- * (neoforge:swim_speed и т.п.) уже после конструктора мода. Ранний вызов
+ * onInitialize, а NeoForge и Forge привязывают свои держатели атрибутов
+ * (neoforge:swim_speed, forge:swim_speed и т.п.) уже после конструктора мода. Ранний вызов
  * LivingEntity.createLivingAttributes() падает с
  * «Trying to access unbound value: ResourceKey[minecraft:attribute / neoforge:swim_speed]»,
  * поэтому конструктор атрибутов откладывается до EntityAttributeCreationEvent.

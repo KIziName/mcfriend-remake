@@ -33,6 +33,39 @@
 выходы из пещер, Nether-экспедиции, система провенанса шахтного лута,
 садовые `GardenRepair/GardenLayout`, EQ16-порт и их GameTest-инфраструктура.
 
+## 1.5.33 — Forge-порт: краш при загрузке и целый слой несовпадений с Fabric API (issue #71)
+
+- Атрибуты в конструкторе мода (исходный краш #71): Forge привязывает
+  свои держатели (`forge:swim_speed` и т.п.) позже конструктора, поэтому
+  `AttributeSupplier.Builder.add` падал с
+  `Trying to access unbound value`; дальше — каскад «Registry is already
+  frozen» у других модов. Мост Forge, как и мост NeoForge с 1.5.12,
+  теперь запоминает поставщиков атрибутов и строит их на
+  `EntityAttributeCreationEvent`.
+- Карта переименований Forge была неполной: собиралась из Yarn v1, где у
+  полей `EntityAttributes` нет named-имён — `GENERIC_MAX_HEALTH` и прочие
+  оставались как есть и падали `NoSuchFieldError` уже после фикса краша.
+  Remap переключён на полную карту NeoForge-подпроекта, а ASM-патчер
+  поверх неё убран: по глобальным именам он портил уже правильные
+  Mojang-имена (`keySet` → `propertySet` от чужого класса).
+- Шимы Fabric API в Forge были классами-обёртками вместо интерфейсов
+  (`AttackEntityCallback` и др.): лямбды в моде падали
+  `BootstrapMethodError: ... is not an interface`. Все player/lifecycle/
+  networking/connection-колбэки приведены к интерфейсам с именами методов
+  настоящего Fabric API (как в NeoForge-порту); вложенные интерфейсы,
+  унаследованные от `Consumer`/`BiConsumer`, давали
+  `AbstractMethodError` при каждом тике.
+- `ServerPlayNetworking`/`ClientPlayNetworking`: `registerGlobalReceiver`
+  возвращал void вместо boolean (`NoSuchMethodError`), а `Context` был
+  классом вместо интерфейса (`IncompatibleClassChangeError`, issue #25).
+- `FabricLoader` был классом вместо интерфейса
+  (`IncompatibleClassChangeError` на `getInstance()`), `ModContainer`
+  возвращал `Optional<ModMetadata>` вместо самого метадата. Добавлены
+  отсутствовавшие шимы `ServerMessageEvents` и `ServerPlayerEvents`
+  (чат с Борей и возврат яйца после смерти на респавне).
+- Forge-порт проверен настоящим выделенным сервером Forge 1.21.1-52.1.21:
+  загрузка без ошибок, атрибуты на месте, все колбэки тикают.
+
 ## 1.5.32 — подарки не теряются, сортировка по тегам, окно без мусора (issues #68, #70)
 
 - Инструменты (issue #68): если выбор подарков не состоялся, очередь

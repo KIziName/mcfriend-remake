@@ -9,6 +9,6 @@ public final class FabricDefaultAttributeRegistry {
     private FabricDefaultAttributeRegistry() {}
 
     public static void register(EntityType<? extends LivingEntity> type, AttributeSupplier.Builder builder) {
-        Bridge.ATTRIBUTES.put(type, builder);
+        Bridge.ATTRIBUTES.put(type, () -> builder);
     }
 }

@@ -5,14 +5,18 @@ import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import java.util.List;
-import java.util.function.BiConsumer;
 
 public final class ServerPlayConnectionEvents {
     @SuppressWarnings({"unchecked", "rawtypes"})
-    public static final Event<Join> JOIN = Event.of((List) Bridge.PLAYER_JOIN3);
+    public static final Event<Join> JOIN = Event.of((List) Bridge.PLAYER_JOIN);
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final Event<Disconnect> DISCONNECT = Event.of((List) Bridge.PLAYER_QUIT);
 
-    public interface Join extends Bridge.PlayerJoin3 {}
-    public interface Disconnect extends BiConsumer<ServerGamePacketListenerImpl, MinecraftServer> {}
+    public interface Join {
+        void onPlayReady(ServerGamePacketListenerImpl handler, PacketSender sender, MinecraftServer server);
+    }
+
+    public interface Disconnect {
+        void onPlayDisconnect(ServerGamePacketListenerImpl handler, MinecraftServer server);
+    }
 }

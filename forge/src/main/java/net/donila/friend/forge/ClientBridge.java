@@ -33,11 +33,11 @@ import java.util.function.Consumer;
 public final class ClientBridge {
     private ClientBridge() {}
 
-    public static final List<Consumer<Minecraft>> CLIENT_TICK_POST = new ArrayList<>();
+    public static final List<net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick> CLIENT_TICK_POST = new ArrayList<>();
     // Forge 52.1 больше не публикует RenderGuiEvent; оставляем очередь, но не проигрываем её.
-    public static final List<BiConsumer<net.minecraft.client.gui.GuiGraphics, net.minecraft.client.DeltaTracker>> HUD_RENDER = new ArrayList<>();
-    public static final List<Consumer<net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext>> WORLD_RENDER = new ArrayList<>();
-    public static final List<BiConsumer<ClientPacketListener, Minecraft>> CLIENT_DISCONNECT = new ArrayList<>();
+    public static final List<net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback> HUD_RENDER = new ArrayList<>();
+    public static final List<net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AfterEntities> WORLD_RENDER = new ArrayList<>();
+    public static final List<net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect> CLIENT_DISCONNECT = new ArrayList<>();
     public static final List<KeyMapping> KEY_MAPPINGS = new ArrayList<>();
     public static final List<RendererRegistration> RENDERERS = new ArrayList<>();
 
@@ -54,14 +54,14 @@ public final class ClientBridge {
         bus.addListener((TickEvent.ClientTickEvent e) -> {
             if (e.phase != TickEvent.Phase.END) return;
             for (var c : CLIENT_TICK_POST) {
-                try { c.accept(Minecraft.getInstance()); }
+                try { c.onEndTick(Minecraft.getInstance()); }
                 catch (Throwable t) { McFriendForge.LOGGER.error("mcfriend client tick failed", t); }
             }
         });
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             ClientPacketListener connection = Minecraft.getInstance().getConnection();
             for (var c : CLIENT_DISCONNECT) {
-                try { c.accept(connection, Minecraft.getInstance()); }
+                try { c.onPlayDisconnect(connection, Minecraft.getInstance()); }
                 catch (Throwable t) { McFriendForge.LOGGER.error("mcfriend client disconnect failed", t); }
             }
         });
