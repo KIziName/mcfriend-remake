@@ -40,6 +40,13 @@ public final class МирВокругБори {
     static final Map<Integer, Видно> ВИДНО = new HashMap<Integer, Видно>();
     static final int ДОЛИТЬ_ДО = 32768;
 
+    // Переиспользуемый буфер очереди BFS. 80 × 48 × 80 = 307 200 int.
+    // Раньше new int[307200] выделялось на каждый вызов залить(), а залить()
+    // вызывается при каждом сдвиге Бори (20 раз/сек) — это ~24 МБ/сек
+    // мусора для young-gen GC. Теперь буфер один на поток (серверный).
+    private static final ThreadLocal<int[]> ОЧЕРЕДЬ_БУФЕР =
+            ThreadLocal.withInitial(() -> new int[80 * 48 * 80]);
+
     private МирВокругБори() {
     }
 
@@ -68,7 +75,12 @@ public final class МирВокругБори {
                 }
             }
         }
-        int[] очередь = new int[в.шир * в.выс * в.шир];
+        int нужно = в.шир * в.выс * в.шир;
+        int[] очередь = ОЧЕРЕДЬ_БУФЕР.get();
+        if (очередь.length < нужно) {
+            очередь = new int[нужно];
+            ОЧЕРЕДЬ_БУФЕР.set(очередь);
+        }
         int голова = 0;
         int хвост = 0;
         BlockPos.Mutable p = new BlockPos.Mutable();
@@ -177,12 +189,11 @@ public final class МирВокругБори {
         return стало;
     }
 
+    // Копия PalettedContainer. Раньше клонировали через сериализацию
+    // (writePacket → slice → readPacket) — на каждый затронутый скрытием
+    // чанк-секшн. copy() делает то же самое нативно и без буфера.
     private static PalettedContainer<BlockState> своя(PalettedContainer<BlockState> было) {
-        PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer((int)было.getPacketSize()));
-        было.writePacket(buf);
-        PalettedContainer стало = было.slice();
-        стало.readPacket(buf);
-        return стало;
+        return было.copy();
     }
 
     public static ОкноБориМир что(Послано было, BoryaEntity боря) {
@@ -397,4 +408,3 @@ public final class МирВокругБори {
     record Снимок(int сырой, int заливка, ОкноБориМир.Кусок кусок) {
     }
 }
-

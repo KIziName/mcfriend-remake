@@ -220,6 +220,12 @@ public final class Инструменты {
     void безРуки(BoryaEntity who, Режим режим) {
         Выбор выбор = this.выбрать(who, режим);
         if (выбор == null) {
+            // Очередь не выбрана — но «удерживаемые» подарки существуют только
+            // в памяти (мешок полон, предмет с земли уже забран): вернуть их
+            // под ноги дарителю, а не терять вместе с очередью (issue #68).
+            for (Подарок п : List.copyOf(this.ждут)) {
+                this.кинуть(who, new Возврат(п.что(), п.некуда()), п.от());
+            }
             this.ждут.clear();
             return;
         }
@@ -271,6 +277,18 @@ public final class Инструменты {
         return МешокБори.весИнструмента(s);
     }
 
+    /** Доля оставшейся прочности — тай-брейкер при равном весе (issue #68). */
+    private static double прочность(ItemStack s) {
+        if (s.isEmpty() || !s.isDamageable()) {
+            return 1.0;
+        }
+        int максимум = s.getMaxDamage();
+        if (максимум <= 0) {
+            return 1.0;
+        }
+        return Math.max(0.0, (double)(максимум - s.getDamage()) / (double)максимум);
+    }
+
     static boolean почти(ItemStack s) {
         return s.isDamageable() && s.getMaxDamage() > 0 && (double)(s.getMaxDamage() - s.getDamage()) < 0.1 * (double)s.getMaxDamage();
     }
@@ -320,7 +338,7 @@ public final class Инструменты {
                 итог = Итог.НЕКУДА;
             } else {
                 List свои = (List)было.get(п.род());
-                свои.sort(Comparator.comparingInt(Инструменты::вес).reversed());
+                свои.sort(Comparator.comparingInt(Инструменты::вес).thenComparingDouble(Инструменты::прочность).reversed());
                 int n = свои.size();
                 int в2 = Инструменты.вес(s);
                 итог = n == 0 ? Итог.СПАСИБО : (в2 > Инструменты.вес((ItemStack)свои.get(0)) ? Итог.ЛУЧШЕ_В_ДЕЛЕ : (n == 1 ? Итог.ЗАПАС : (в2 > Инструменты.вес((ItemStack)свои.get(1)) ? Итог.ЛУЧШЕ_ЗАПАСНОГО : Итог.ТРЕТИЙ)));
