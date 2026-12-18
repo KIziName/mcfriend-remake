@@ -263,8 +263,11 @@ else's. The wheel, following, feeding, gifts and chat work **only with your own
 Borya** — you cannot control another player's cat on a server. On old worlds a
 stray Borya nearby automatically becomes yours. Ownership is stored in the world
 save, so reconnecting does not create a second Borya even if the first one is in
-an unloaded chunk. If Borya really disappears, a new one appears no sooner than
-5 minutes later.
+an unloaded chunk. If Borya really disappears, the stale ownership record is
+cleared as soon as the egg is used or the player joins (`OwnLoading` tells a
+live Borya in an unloaded chunk apart from a deleted one). The egg only works in
+the Overworld and is not consumed if summoning fails; in the Nether, the End or
+after Borya has left forever it explains why.
 
 In singleplayer, and on a server with only one Borya, the owner suffix is hidden:
 the cat's nameplate is not shown at all. The suffix appears when a second owner

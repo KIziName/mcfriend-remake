@@ -84,6 +84,25 @@ extends PersistentState {
         }
     }
 
+    /**
+     * Помнит ли хоть один мир Борю с этим UUID. Нужно яйцу: запись о хозяине
+     * в {@code Появление} может остаться от уже удалённой сущности (например,
+     * если яйцо раньше использовали в аду), и тогда яйцо навсегда отвечало
+     * «Боря уже с тобой». Живой Боря, даже в незагруженном чанке, остаётся
+     * в этом учёте — его чанк разбудит {@link #разбудить}.
+     */
+    public static boolean помнит(MinecraftServer server, UUID uuid) {
+        if (server == null || uuid == null) {
+            return false;
+        }
+        for (ServerWorld level : server.getWorlds()) {
+            if (OwnLoading.of(level).где.containsKey(uuid)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         NbtCompound все = new NbtCompound();
         for (Map.Entry<UUID, Long> е : this.где.entrySet()) {

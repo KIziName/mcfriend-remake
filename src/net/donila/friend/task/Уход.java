@@ -91,6 +91,7 @@ extends PersistentState {
         ServerEntityEvents.ENTITY_LOAD.register((сущность, мир) -> {
             if (сущность instanceof BoryaEntity && Уход.ушёл((World)мир)) {
                 McFriend.LOGGER.info("Боря: он ушёл из этого мира навсегда — не появляется");
+                net.donila.friend.entity.Появление.забыть((BoryaEntity)сущность);
                 сущность.discard();
             }
         });

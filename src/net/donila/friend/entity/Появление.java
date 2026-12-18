@@ -131,7 +131,7 @@ extends PersistentState {
             return;
         }
         Появление память = Появление.память(сервер);
-        if (память.владельцы.containsKey(игрок.getUuid().toString())) {
+        if (Появление.ужеЕсть(игрок)) {
             return;
         }
         if (Появление.найтиПоХозяину(сервер, игрок.getUuid()) != null) {
@@ -204,6 +204,43 @@ extends PersistentState {
         return null;
     }
 
+    private static UUID разобратьUuid(String значение) {
+        if (значение == null || значение.isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(значение);
+        }
+        catch (IllegalArgumentException беда) {
+            return null;
+        }
+    }
+
+    /** Запись о Боре в учёте хозяев ещё жива: сущность загружена или её чанк помнит OwnLoading. */
+    private static boolean записьЖива(MinecraftServer сервер, String uuid) {
+        if (Появление.найти(сервер, uuid) != null) {
+            return true;
+        }
+        UUID разобранный = Появление.разобратьUuid(uuid);
+        return разобранный != null && OwnLoading.помнит(сервер, разобранный);
+    }
+
+    /** Снять запись о хозяине, если Бори с этим UUID больше нет ни в одном мире. */
+    private static boolean снятьУстаревшуюЗапись(MinecraftServer сервер, Появление память, String ключ, String uuid) {
+        if (Появление.записьЖива(сервер, uuid)) {
+            return false;
+        }
+        boolean изменено = память.владельцы.remove(ключ) != null;
+        if (память.ждалБорю.remove(ключ) != null) {
+            изменено = true;
+        }
+        if (изменено) {
+            память.markDirty();
+            McFriend.LOGGER.info("Боря: запись о прежнем Боре устарела ({}) — снимаю", uuid);
+        }
+        return true;
+    }
+
     /** Уже есть Боря — в любом измерении или в сохранении мира. Нужно яйцу, чтобы не спавнить копию. */
     public static boolean ужеЕсть(ServerPlayerEntity игрок) {
         MinecraftServer сервер = игрок.getServer();
@@ -211,10 +248,22 @@ extends PersistentState {
             return false;
         }
         Появление память = Появление.память(сервер);
-        if (память.владельцы.containsKey(игрок.getUuid().toString())) {
+        String ключ = игрок.getUuid().toString();
+        String известный = память.владельцы.get(ключ);
+        if (известный != null && !Появление.снятьУстаревшуюЗапись(сервер, память, ключ, известный)) {
             return true;
         }
-        return Появление.найтиПоХозяину(сервер, игрок.getUuid()) != null;
+        BoryaEntity свой = Появление.найтиПоХозяину(сервер, игрок.getUuid());
+        if (свой != null) {
+            String uuid = свой.getUuid().toString();
+            if (!uuid.equals(память.владельцы.get(ключ))) {
+                память.владельцы.put(ключ, uuid);
+                память.ждалБорю.remove(ключ);
+                память.markDirty();
+            }
+            return true;
+        }
+        return false;
     }
 
     private static void вошёл(ServerPlayerEntity игрок, MinecraftServer сервер) {
@@ -244,20 +293,18 @@ extends PersistentState {
                 память.markDirty();
                 return;
             }
-            // Боря исчез (погиб/не загрузился). Не спавним сразу — ждём 5 минут,
-            // чтобы не плодить копии при каждом реконнекте.
-            Long с = память.ждалБорю.get(ключ);
-            if (с == null) {
-                память.ждалБорю.put(ключ, Long.valueOf(сервер.getOverworld().getTime()));
-                память.markDirty();
+            // Боря исчез без записи о смерти (например, яйцо когда-то
+            // использовали в аду или чужом измерении): запись снимаем сразу,
+            // иначе игрок навсегда оставался без Бори. Если же чанк с живым
+            // Борей просто ещё не загрузился, OwnLoading о нём помнит — ждём.
+            if (!Появление.снятьУстаревшуюЗапись(сервер, память, ключ, известный)) {
+                Long с = память.ждалБорю.get(ключ);
+                if (с == null) {
+                    память.ждалБорю.put(ключ, Long.valueOf(сервер.getOverworld().getTime()));
+                    память.markDirty();
+                }
                 return;
             }
-            if (сервер.getOverworld().getTime() - с.longValue() < 6000L) {
-                return;
-            }
-            память.владельцы.remove(ключ);
-            память.ждалБорю.remove(ключ);
-            память.markDirty();
         }
 
         // Подхватываем ничейного Борю рядом, только если он ещё никому не принадлежит.
@@ -305,13 +352,35 @@ extends PersistentState {
         if (игрок == null || игрок.isSpectator()) {
             return null;
         }
+        MinecraftServer сервер = игрок.getServer();
+        if (сервер == null) {
+            return null;
+        }
         ServerWorld мир = игрок.getServerWorld();
         // В аду и Крае Боря не живёт: там его не спавним, иначе появится копия,
         // пока настоящий ждёт в незагруженном чанке верхнего мира.
         if (!ДругойМир.верхний((World)мир)) {
             return null;
         }
-        BoryaEntity живой = Появление.найтиПоХозяину(игрок.getServer(), игрок.getUuid());
+        Появление память = Появление.память(сервер);
+        String ключ = игрок.getUuid().toString();
+        String известный = память.владельцы.get(ключ);
+        BoryaEntity живой = Появление.найтиПоХозяину(сервер, игрок.getUuid());
+        if (живой == null && известный != null) {
+            живой = Появление.найти(сервер, известный);
+            if (живой == null) {
+                // Живой Боря в незагруженном чанке: не создаём копию, пока
+                // его чанк не разбудится. Устаревшую запись снимаем.
+                UUID uuid = Появление.разобратьUuid(известный);
+                if (uuid != null && OwnLoading.помнит(сервер, uuid)) {
+                    return null;
+                }
+                память.владельцы.remove(ключ);
+                память.ждалБорю.remove(ключ);
+                память.markDirty();
+                известный = null;
+            }
+        }
         if (живой != null) {
             Появление.закрепить(живой, игрок);
             return живой;
@@ -320,8 +389,8 @@ extends PersistentState {
         // любой игрок: чужой уход отменялся, Бори плодились бесплатно.
         // Теперь: свой прежний Боря в учёте, оператор — или своё яйцо Бори
         // (тратится, как обычный призыв).
-        boolean свойБыл = Появление.память(игрок.getServer()).владельцы.containsKey(игрок.getUuid().toString());
-        boolean оператор = игрок.getServer().getPlayerManager().isOperator(игрок.getGameProfile());
+        boolean свойБыл = известный != null;
+        boolean оператор = сервер.getPlayerManager().isOperator(игрок.getGameProfile());
         ItemStack яйцо = new ItemStack((ItemConvertible)net.donila.friend.item.ModItems.BORYA_EGG);
         boolean естьЯйцо = игрок.getInventory().contains(яйцо);
         if (!свойБыл && !оператор && !естьЯйцо) {
@@ -350,10 +419,10 @@ extends PersistentState {
     }
 
     /**
-     * Боря погиб по-настоящему (например, /kill или падение в бездну). Снимаем
-     * запись «у игрока есть Боря», иначе яйцо навсегда отвечает «Боря уже с
-     * тобой», хотя сущности в мире нет, и нового Борю можно получить только
-     * перезаходом в мир.
+     * Боря удалён без обычной смерти (настоящая смерть, /kill, уход навсегда
+     * или появление в чужом измерении). Снимаем запись «у игрока есть Боря»,
+     * иначе яйцо навсегда отвечает «Боря уже с тобой», хотя сущности в мире
+     * нет, и нового Борю можно получить только перезаходом в мир.
      */
     public static void забыть(BoryaEntity боря) {
         MinecraftServer сервер = боря.getServer();
@@ -375,7 +444,7 @@ extends PersistentState {
         }
         if (изменено) {
             память.markDirty();
-            McFriend.LOGGER.info("Боря: погиб по-настоящему, запись хозяина снята ({})", uuid);
+            McFriend.LOGGER.info("Боря: запись хозяина снята ({})", uuid);
             Появление.обновитьИмена(сервер);
         }
     }
@@ -387,6 +456,7 @@ extends PersistentState {
         память.ждалБорю.remove(игрок.getUuid().toString());
         память.markDirty();
         Появление.назвать(боря, игрок);
+        OwnLoading.держать(боря);
         // Появился ещё один Боря — у остальных тоже может включиться ник.
         Появление.обновитьИмена(игрок.getServer());
     }
@@ -445,6 +515,10 @@ extends PersistentState {
 
     public static BoryaEntity появиться(ServerPlayerEntity игрок) {
         ServerWorld мир = игрок.getServerWorld();
+        if (!ДругойМир.верхний((World)мир)) {
+            McFriend.LOGGER.info("Боря: в {} не появляюсь — только в обычном мире", мир.getRegistryKey().getValue().getPath());
+            return null;
+        }
         if (Уход.ушёл((World)мир)) {
             McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
             return null;
@@ -458,13 +532,23 @@ extends PersistentState {
         // мосты из них на воде. Материалы он должен добывать/просить сам.
         боря.bag().setStack(27, КиркаХозяйки.новая());
         BlockPos я = игрок.getBlockPos();
-        BlockPos место = Spots.near((BlockView)мир, Spots.of((World)мир), я, 2, 4, 4, 3, я, боря.getHeight());
+        // Сначала ищем ближайшее место в шаге-трёх от игрока, затем — вплотную
+        // или под ногами. В тесной шахте старый поиск (кольцо 2–4) не находил
+        // места и мог оставить Борю в стене/за спиной.
+        BlockPos место = Spots.near((BlockView)мир, Spots.of((World)мир), я, 1, 3, 3, 2, я, боря.getHeight());
+        if (место == null) {
+            место = Spots.near((BlockView)мир, Spots.of((World)мир), я, 0, 1, 2, 1, я, боря.getHeight());
+        }
         Vec3d где = Vec3d.ofBottomCenter((Vec3i)(место != null ? место : я));
         float поворот = (float)(Math.atan2(игрок.getZ() - где.z, игрок.getX() - где.x) * 180.0 / Math.PI) - 90.0f;
         боря.refreshPositionAndAngles(где.x, где.y, где.z, поворот, 0.0f);
         боря.setHeadYaw(поворот);
         боря.initialize((ServerWorldAccess)мир, мир.getLocalDifficulty(боря.getBlockPos()), SpawnReason.COMMAND, null);
-        мир.spawnEntity((Entity)боря);
+        if (!мир.spawnEntity((Entity)боря)) {
+            McFriend.LOGGER.warn("Боря: мир не принял новую сущность рядом с {} ({})", игрок.getName().getString(), где);
+            боря.discard();
+            return null;
+        }
         McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", боря.getBlockPos().toShortString());
         return боря;
     }
