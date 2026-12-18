@@ -45,7 +45,7 @@ NAME_MAP = {
     "getMiningSpeedMultiplier": "getDestroySpeed", "decrement": "shrink",
     "areEqual": "isSameItem", "areItemsAndComponentsEqual": "isSameItemSameComponents",
     "isSuitableFor": "isCorrectToolForDrops", "isStill": "isSource",
-    "getStill": "getFlowing", "matchesType": "isSame",
+    "getStill": "getSource", "matchesType": "isSame",
     "up": "above", "down": "below", "toImmutable": "immutable",
     "fromLong": "of", "getSquaredDistance": "distSqr", "add": "offset",
     "iterate": "betweenClosed", "ofFloored": "atLowerCornerOf",
@@ -92,20 +92,21 @@ for line in MOJANG.read_text(encoding="utf-8").splitlines():
     if not line.startswith(" "):
         if " -> " in line:
             official, obf = line.split(" -> ", 1)
-            obf = obf.rstrip(":")
+            obf = obf.rstrip(":").replace(".", "/")
             cur = obf
             classes[obf] = official.replace(".", "/")
         continue
     if cur is None or " -> " not in line:
         continue
     left, obf_name = (x.strip() for x in line.split(" -> ", 1))
-    if ":" in left.split(" ", 1)[0]:
-        # method: "12:13:returnType name(params)"
+    if "(" in left:
+        # method: "12:13:returnType name(params)" or "returnType name(params)"
+        # (у абстрактных методов без тел номеров строк нет, но скобки есть).
         first, rest = left.split(" ", 1)
         ret = first.split(":")[-1]
         mname = rest[:rest.index("(")]
         params = rest[rest.index("(") + 1:rest.rindex(")")]
-        descriptor = "(" + ",".join(jvm_type(p) for p in params.split(",") if p) + ")" + jvm_type(ret)
+        descriptor = "(" + "".join(jvm_type(p) for p in params.split(",") if p) + ")" + jvm_type(ret)
         methods[(cur, obf_name, descriptor)] = mname
     else:
         typ, fname = left.split(" ", 1)

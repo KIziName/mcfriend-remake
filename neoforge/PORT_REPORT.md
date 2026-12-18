@@ -1,59 +1,79 @@
 # Отчёт: NeoForge-порт «Бори»
 
-## Состояние сборки
+## Состояние сборки (1.5.33)
 
 ```
 ./gradlew -p neoforge build   -> BUILD SUCCESSFUL
-neoforge/build/libs/mcfriend-neoforge-1.0.0.jar — ~4,9 МБ, 836 классов
+neoforge/build/libs/mcfriend-neoforge-1.5.33.jar — ~5,1 МБ, 845 классов
 ```
 
-В JAR входит **вся игровая логика Fabric-версии** (remap байткода Yarn→Mojang
-через tiny-remapper + ASM `RefFixer`), включая `BoryaEntity`, все задачи,
-диалоги, move/home/skills/client, и 40+ шимов `net.fabricmc.*` поверх NeoForge.
-
-## Что исправлено в этой итерации
-
-- Шим `net.fabricmc.fabric.api.event.Event` был **интерфейсом**, а реальный
-  Fabric `Event` — класс; из-за этого был `IncompatibleClassChangeError` при
-  `Event.register`. Переделан в класс — ошибка ушла.
-- Добавлены остаточные маппинги Yarn→Mojang в `tools/ref-fixes.tsv`:
-  `Item.Properties.maxCount→stacksTo`, `Registries.ITEM_GROUP→CREATIVE_MODE_TAB`,
-  `ResourceLocation.ofVanilla→withDefaultNamespace`, `ResourceKey.of→create`,
-  `EntityDataSerializers.NBT_COMPOUND→COMPOUND_TAG`,
-  `SynchedEntityData.registerData→defineId`.
-
-## Честный список пробелов (порт НЕ пригоден для игры)
-
-Сервер NeoForge 1.21.1 стартует до `Done`, но инициализация мода обрывается:
+Проверка JAR:
 
 ```
-Боря: ошибка инициализации серверной части
-NullPointerException: Trying to access unbound value:
-ResourceKey[minecraft:attribute / neoforge:swim_speed]
-  at Peeper.createAttributes -> LivingEntity.createLivingAttributes
-  -> McFriend.onInitialize
+unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.33.jar | grep -c '\.class' -> 845
+unzip -t  neoforge/build/libs/mcfriend-neoforge-1.5.33.jar                     -> OK
 ```
 
-Причина та же, что и у Forge-порта: Fabric-код создаёт атрибуты сущностей
-в конструкторе/`@Mod`-инициализации, а NeoForge связывает holder'ы атрибутов
-позже. Сущности `mcfriend:*` поэтому не инициализируются; спавн и задачи
-Бори в рантайме **не работают**, хотя getClass-ы присутствуют в JAR.
-
-Для полного рантайма нужно перенести регистрацию сущностей и атрибутов на
-`DeferredRegister` / `EntityAttributeCreationEvent` (как принято в NeoForge),
-и заменить прямые `Registry.register` из Fabric-кода. Это отдельная работа.
+В JAR входит вся игровая логика Fabric-версии (remap Yarn → Mojang через
+`tiny-remapper` + `RefFixer`), все задачи, диалоги, move/home/skills/client и
+шимы `net.fabricmc.*` поверх NeoForge (после `RelocateFabric` — в
+`net/donila/friend/neoforge/shim/fabricmc/`).
 
 ## Как собрать
 
+Нужен JDK 21. Gradle 8.14.2 не запускается на JDK 27
+(`Unsupported class file major version 71`). Для NeoForm-рантайма проверен
+JDK 21.0.5+11; сборка 21.0.13.1 падала в picocli reflection
+(`NoClassDefFoundError: java/time/temporil/TemporalAccessor`).
+
 ```bash
-cd <корень проекта>
+# 1. Fabric JAR + named-JAR для портов
+./gradlew build
+bash tools/make_named_jar.sh 1.5.33
+
+# 2. Восстановить сгенерированные карты/стабы (они в .gitignore)
+#    YARN  = ~/.gradle/caches/fabric-loom/1.21.1/net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2/mappings.tiny
+#    MOJANG = client.txt от Mojang mappings 1.21.1
+python3 neoforge/tools/make_mappings.py "$YARN" "$MOJANG" neoforge/tools/yarn-to-mojang.tiny
+cp ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2/minecraft-merged-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar \
+   neoforge/tools/minecraft-named-stubs-1.21.1.jar
+
+# 3. Сборка порта
 ./gradlew -p neoforge build
-# JAR: neoforge/build/libs/mcfriend-neoforge-1.0.0.jar
 ```
+
+### Исправления генератора карты
+
+- `make_mappings.py` теперь распознаёт методы без номеров строк (абстрактные
+  методы интерфейсов), собирает JVM-дескриптор без лишних запятых и
+  нормализует obf-имена классов с точками (`net.minecraft.server.MinecraftServer`).
+  До этого в байткоде оставались Yarn-имена (`getTicks`, `getOverworld`,
+  `getPlayerManager`, `syncWorldEvent`) → `NoSuchMethodError` и сломанный
+  `@Inject` в `ServerLevelToWindow`.
+- `getStill` маппится в `getSource` (а не в `getFlowing`), иначе tiny-remapper
+  падал с `Unfixable conflicts`.
+
+## Проверка на выделенном сервере NeoForge 1.21.1
+
+`./gradlew -p neoforge runServer` (NeoForge 21.1.268):
+
+- `Мод готов: environment=server`;
+- `Done (20.950s)! For help, type "help"`;
+- после исправления карты в логе **нет** `NoSuchMethodError`,
+  `NoClassDefFoundError`, ошибок миксинов и падений тиков — сервер отработал
+  до таймаута 100 с чисто.
+
+## Честный список пробелов
+
+1. **Клиентский рантайм NeoForge не проверялся** — тестировался выделенный
+   сервер; клиентские экраны/рендер/миксины требуют отдельного запуска.
+2. В логе dev-сервера встречается предупреждение о `build/remapped/mcfriend-fixed.jar`
+   как Fabric-JAR (это внутренний remap-артефакт, не итоговый мод) — на загрузку
+   `runServer` это не влияет, но лучше не держать его в mods.
+3. Сборка под 1.21.11 не ведётся (см. `PORT_PLAN.md`).
 
 ## Итог
 
-- **Сборка:** зелёная.
-- **Загрузка мода:** partially (ошибка атрибутов).
-- **Геймплей:** не проверен/не работает в рантайме.
-- Для игроков рекомендуется Fabric-сборка (полностью рабочая).
+- **Сборка:** зелёная, JAR целый, 845 классов.
+- **Выделенный сервер NeoForge 1.21.1:** мод загружается и тикает без ошибок.
+- **Клиент:** не проверялся в этой итерации.

@@ -6,6 +6,7 @@ package net.donila.friend.client;
 import java.util.List;
 import java.util.Objects;
 import net.donila.friend.client.mixin.GuiTexts;
+import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Speaks;
 import net.fabricmc.api.EnvType;
@@ -128,6 +129,9 @@ public final class BubbleHud {
             Bubble облако;
             String текст;
             if (!(рядом instanceof Speaks)) continue;
+            // В мультиплеере над инвентарём должны быть реплики своего Бори,
+            // а не ближайшего чужого (issue #73).
+            if (рядом instanceof BoryaEntity && !((BoryaEntity)рядом).мой(игрок)) continue;
             Speaks говорит = (Speaks)рядом;
             if (!(рядом instanceof LivingEntity) || (текст = (облако = говорит.bubble()).текст()) == null || текст.isEmpty() || где == Где.НАД_ГОЛОВОЙ && BubbleHud.смотрит(игрок, рядом) || !((даль = игрок.squaredDistanceTo(рядом)) < ближе)) continue;
             ближе = даль;

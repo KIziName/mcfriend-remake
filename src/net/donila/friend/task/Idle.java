@@ -129,8 +129,8 @@ final class Idle {
 
     private int interval(BoryaEntity who) {
         Settings settings = Settings.get();
-        int least = settings.idleLookAroundMinTicks();
-        int most = settings.idleLookAroundMaxTicks();
+        int least = Math.max(1, settings.idleLookAroundMinTicks());
+        int most = Math.max(least, settings.idleLookAroundMaxTicks());
         return least + who.getRandom().nextInt(most - least + 1);
     }
 }

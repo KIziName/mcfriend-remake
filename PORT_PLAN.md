@@ -12,22 +12,28 @@
 - Поэтому «3 JAR» = 3 независимых порта (минимум под 1.21.1), каждый со своей
   сборкой и своим набором зависимостей.
 
+## Текущее состояние
+
+- **Fabric 1.21.1** — эталонная рабочая сборка (`build/libs/mcfriend-1.5.33.jar`).
+- **NeoForge 1.21.1** — отдельный подпроект `neoforge/`, собирается из
+  remap-байткода (`neoforge/build/libs/mcfriend-neoforge-1.5.33.jar`).
+- **Forge 1.21.1** — отдельный подпроект `forge/`, тот же подход
+  (`forge/build/libs/mcfriend-forge-1.5.33.jar`).
+- **1.21.11** — отдельные сборки под эту версию пока не собираются.
+- **1.16.5** — бэкпорт `mc1165/` жил вне репозитория и в этот checkout не входит.
+
 ## Что реально можно сделать по шагам
 
-1. **Fabric 1.21.1** — готов, рабочий JAR (`build/libs/mcfriend-1.0.0.jar`).
-2. **NeoForge 1.21.1** — отдельный подпроект:
-   - заменить `McFriend`/`McFriendClient` на `@Mod` + `FMLClientSetupEvent`/`FMLCommonSetupEvent`;
-   - `FabricLoader.getConfigDir()` → `FMLPaths.CONFIGDIR.get()`;
-   - события тиков/блоков/команд → `NeoForge.EVENT_BUS`;
-   - `PayloadTypeRegistry`/`ServerPlayNetworking` → `RegisterPayloadHandlersEvent`;
-   - entity/item/sound registration → `DeferredRegister`;
-   - клиент: рендеры/экраны/клавиши → NeoForge equivalents;
-   - микшины: свой `mixins.json` + refmap.
-3. **Forge 1.21.1** — тот же подход с Forge API (`NetworkRegistry`, `RegisterCommandsEvent` и т.д.).
+1. **Fabric 1.21.1** — готово.
+2. **NeoForge 1.21.1** — отдельный подпроект (`neoforge/`): байткод Fabric
+   переименовывается Yarn → Mojang (`tiny-remapper`), тонкие шимы
+   `net.fabricmc.*` лежат поверх NeoForge API; вход — `net.donila.friend.neoforge.McFriendNeoForge`.
+3. **Forge 1.21.1** — тот же подход в `forge/` (свой Gradle 9.3.1), шимы и
+   событие `EntityAttributeCreationEvent` для ленивых атрибутов.
 4. **1.21.11** — повторить сборки с маппингами 1.21.11 и адаптацией под новые API
    (в 1.21.2+ менялись data components, регистрации и часть клиентских событий).
 5. **Больше контента** — новые задачи/предметы/реплики можно добавлять в общий
-   слой, но только после того, как порты заработают.
+   слой, затем пересобирать порты из обновлённого named-JAR.
 
 ## Оценка
 

@@ -6,7 +6,7 @@
 
 A Fabric mod for **Minecraft 1.21.1 (Java 21)**. The original mod was made by
 **DoNila**; this repository is a community reverse-engineering, cleanup and
-porting effort. `fabric.mod.json`: id `mcfriend`, version **1.5.23**, name
+porting effort. `fabric.mod.json`: id `mcfriend`, version **1.5.33**, name
 **Borya** (`Боря` in Russian). License: **All-Rights-Reserved**, but the author
 allowed the community to extend and port the mod for free — see
 `docs/AUTHOR_PERMISSION.md`.
@@ -94,7 +94,7 @@ are not committed.
 | `move/`, `nodes/` | navigation, pathfinding, node graph |
 | `home/`, `place/` | "home", beds, zones, build markers |
 | `talk/` | dialogue: line loading, sounds, recording, commands |
-| `mind/` | LLM client, prompt, memory, settings, chat log |
+| `mind/` | LLM client (`Llm.java`) and settings (`Settings.java`) |
 | `face/`, `perception/` | "eyes"/vision, hearing, block descriptions, weather |
 | `skills/` | skill-tree progress and data |
 | `diary/` | diary: what/where/when Borya remembered |
@@ -119,12 +119,15 @@ are not committed.
 - `mind/Llm.java` — POST to an OpenAI-compatible endpoint. The address, key and
   model come from `config/mcfriend.json` / environment variables (never embedded
   in the JAR); `enabled` and `boryaAi` in the same config toggle it. Requests run
-  on a separate daemon thread, so the server tick never blocks.
-- `mind/Prompt.java` — a large system prompt: Borya is "not an assistant", does
-  not know item names, describes appearance and colour, speaks at most 1–2
-  sentences plus one question.
+  on a bounded daemon pool (`mcfriend-llm`, queue up to 32), so the server tick
+  never blocks. Defaults are `https://anymodel.org/v1/chat/completions` and
+  `am/nemotron-3-ultra-550b-a55b`.
+- `mind/Settings.java` — loading/saving `config/mcfriend.json` (`enabled`,
+  `boryaAi`, `ownerOnly`, `compatMods`, `lowGraphics`, timeouts).
+- `talk/ChatWithBorya.java` — listens to player chat and asks `Llm` to answer
+  as the player's own Borya within hearing range.
 - `talk/Lines.java` + `assets/mcfriend/lines/*.md` (Russian) and
-  `lines_en/*.md` (English) — ready-made dialogue scenes with tags
+  `lines_en/*.md` (English) — ~490 / ~486 ready-made dialogue scenes with tags
   (`пауза N`, `тебе`, `храбрится`, `впервые`, etc.). The language follows the
   game client; missing English files fall back to Russian.
 - `face/Eyes.java`, `perception/Descriptions.java` — what Borya "sees": blocks
@@ -359,10 +362,11 @@ Dialogue files: `assets/mcfriend/lines/*.md` (Russian) and
 
 ## Ports and versions
 
-The working build is **Fabric, Minecraft 1.21.1**. Forge and NeoForge are built
-from renamed bytecode in `forge/` and `neoforge/`; their runtime is still in
-development (attributes). The port plan for NeoForge/Forge and 1.21.11 is in
-`PORT_PLAN.md`.
+The working build is **Fabric, Minecraft 1.21.1**
+(`build/libs/mcfriend-1.5.33.jar`). **NeoForge 1.21.1** and **Forge 1.21.1**
+ports are built from renamed bytecode in `neoforge/` and `forge/`; see their
+`PORT_REPORT.md` files for current build results and gaps. The port plan for
+1.21.11 is in `PORT_PLAN.md`.
 
 ## Authors and license
 

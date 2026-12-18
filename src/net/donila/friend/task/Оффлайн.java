@@ -46,7 +46,7 @@ public final class Оффлайн implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (who.isSleeping() || who.вОбмороке() || who.ordered() || игрокРядом(who)) {
+        if (who.isSleeping() || who.вОбмороке() || who.ordered() || who.switched("ходить за мной") || игрокРядом(who)) {
             return false;
         }
         Task дело = who.tasks().current();
@@ -82,8 +82,13 @@ public final class Оффлайн implements Task {
         if (who.age % 100 == 0) {
             int x = this.центр.getX() + who.getRandom().nextInt(17) - 8;
             int z = this.центр.getZ() + who.getRandom().nextInt(17) - 8;
-            BlockPos куда = new BlockPos(x, this.центр.getY(), z);
-            if (!who.WalkTo(куда)) {
+            // Y нельзя брать жёстко от основания дома: на склоне цель
+            // оказывалась в холме или обрыве, WalkTo возвращал false — Боря
+            // стоял. Ищем подходящую клетку по колонке вокруг высоты дома.
+            BlockPos куда = Spots.ground(who.getWorld(), x, z, this.центр.getY(), 8, 8, who.getHeight());
+            if (куда == null) {
+                McFriend.LOGGER.info("Боря: оффлайн — в колонке {},{} нет места, точку пропускаю", x, z);
+            } else if (!who.WalkTo(куда)) {
                 McFriend.LOGGER.info("Боря: оффлайн — до {} не дойти, топчусь", куда.toShortString());
             }
         }

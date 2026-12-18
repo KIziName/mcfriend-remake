@@ -6,7 +6,7 @@ description: Build, debug, reverse-engineer, port and release the mcfriend «Б�
 # McFriend («Боря»)
 
 Fabric/Forge/NeoForge Minecraft mod, reverse-engineered from a compiled JAR.
-Root: `/run/media/serjey/Данные/experement_238/mcfriend-re`.
+Root: `/home/serjey/Загрузки/mcfriend-remake`.
 
 ## Read first
 
@@ -84,4 +84,9 @@ components and registries; a 1.21.1 build crashes with `NoSuchMethodError` on
 - Dialogue: `assets/mcfriend/lines/*.md` + `talk/Lines.java`; `talk/Bubble.java`
   owns the speech queue (TTL 200 ticks, max 4 lines).
 - Farming: `task/Земледелие.java`; breeding: `task/Животноводство.java`.
-- AI/LLM code was removed by user request; `mind/` contains only `Settings.java`.
+- AI/LLM is kept: `mind/Llm.java` is an OpenAI-compatible client;
+  `mind/Settings.java` holds the config. The API key is never embedded —
+  `config/mcfriend.json` and `MCFRIEND_LLM_*` env vars provide endpoint/key/model.
+- Build with JDK 21 (`release 21`). Gradle 8.14.2 cannot run on JDK 27
+  (`Unsupported class file major version 71`); use JDK 21 (21.0.5+11 is known
+  to work with the NeoForm runtime; 21.0.13.1 crashed in picocli reflection).

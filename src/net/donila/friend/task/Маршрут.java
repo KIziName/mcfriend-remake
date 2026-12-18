@@ -30,6 +30,7 @@ public final class Маршрут implements Task {
     private int пересчёт;
     private int конец;
     private int безДороги;
+    private int пыталсяТелепорт = Integer.MIN_VALUE / 2;
 
     @Override
     public String name() {
@@ -62,12 +63,17 @@ public final class Маршрут implements Task {
         // он бросал дерево, шёл к игроку, у 20 блоков разворачивался обратно
         // и так по кругу. Игроки видели «ступор» на 10–40 блоках и то, что
         // добытое так и не доходит до них (issue #5, #10, #12).
-        if (дело != null
+        // «Иди за мной» — явный зов хозяина: даже вдали (>64 бл, где обычный
+        // Follow уже не видит игрока) Боря должен идти, а не заниматься собой.
+        boolean зовёт = who.switched("ходить за мной");
+        if (!зовёт
+                && дело != null
                 && !(дело instanceof NothingToDo)
                 && !(дело instanceof Follow)
                 && !(дело instanceof HomeIdle)
                 && !(дело instanceof УВхода)
-                && !(дело instanceof Блоки)) {
+                && !(дело instanceof Блоки)
+                && !(дело instanceof Оффлайн)) {
             // На экстремальной дистанции (>256 бл) домашние дела не должны
             // держать Борю у базы вечно: он идёт к хозяину, а дело потом
             // запустится снова (issue #46: «стоит как истукан» в 300–600 бл).
@@ -103,6 +109,10 @@ public final class Маршрут implements Task {
         this.trip = -1;
         this.идтиДо = -1L;
         this.безДороги = 0;
+        this.пыталсяТелепорт = Integer.MIN_VALUE / 2;
+        // Первый тик после старта маршрута — остановиться: иначе Боря
+        // продолжает идти по старой дороге, пока новая ещё не посчитана.
+        who.stop();
         // Долгий переход к игроку — не повод строить мост из блоков:
         // разрешаем Боре плыть, иначе на воде он застревал.
         who.вплавь(true);
@@ -147,10 +157,16 @@ public final class Маршрут implements Task {
             if (this.безДороги == 0) {
                 this.безДороги = who.age;
             } else if (who.age - this.безДороги > 600
-                    && who.squaredDistanceTo(хозяин) > 256.0
-                    && Teleport.кТебеНетДороги(who, хозяин, "маршрута нет")) {
-                this.безДороги = 0;
-                return;
+                    && who.age - this.пыталсяТелепорт >= 600
+                    && who.squaredDistanceTo(хозяин) > 256.0) {
+                // Проверка и поиск места для переноса — дорогой BFS. Без
+                // ограничения она гонялась каждый тик после 30 с без дороги
+                // и съедала серверный поток (issue #72).
+                this.пыталсяТелепорт = who.age;
+                if (Teleport.кТебеНетДороги(who, хозяин, "маршрута нет")) {
+                    this.безДороги = 0;
+                    return;
+                }
             }
         } else {
             this.безДороги = 0;
@@ -185,6 +201,8 @@ public final class Маршрут implements Task {
 
     @Override
     public void end(BoryaEntity who) {
+        // Walker мог продолжать идти по последнему WalkTo — останавливаем.
+        who.stop();
         this.поиск = null;
         who.вплавь(false);
         McFriend.LOGGER.info("Боря: переход по маршруту завершён, шагов {}", this.путь.size());

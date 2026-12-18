@@ -64,12 +64,12 @@ public final class Скука extends NothingToDo {
             this.идтиПоКругу(who);
         } else if (this.шаг == ЗАДУМАЛСЯ) {
             who.stop();
-            who.задуматься(180);
+            who.задуматься(240);
             // Задумавшись, Боря не копает и не строит — «не замечает» блоков.
             who.пешком(true);
             who.безЛопаты(true);
             who.строить(false);
-            who.eyes().глядетьГоловой(who.getEyePos().add(0.0, -6.0, 0.0), 180);
+            who.eyes().глядетьГоловой(who.getEyePos().add(0.0, -6.0, 0.0), 240);
         } else {
             Vec3d вверх = who.getEyePos().add(0.0, 3.0, 0.0);
             who.eyes().вздрогнуть(вверх, 20);
@@ -81,9 +81,13 @@ public final class Скука extends NothingToDo {
 
     private void идтиПоКругу(BoryaEntity who) {
         double угол = (double)this.повтор * 0.9;
-        int x = who.getBlockPos().getX() + (int)Math.round(Math.cos(угол) * 3.0);
-        int z = who.getBlockPos().getZ() + (int)Math.round(Math.sin(угол) * 3.0);
-        who.WalkTo(new BlockPos(x, who.getBlockPos().getY(), z));
+        BlockPos центр = BlockPos.fromLong(this.кругЦентр);
+        int x = центр.getX() + (int)Math.round(Math.cos(угол) * 3.0);
+        int z = центр.getZ() + (int)Math.round(Math.sin(угол) * 3.0);
+        BlockPos куда = Spots.ground(who.getWorld(), x, z, центр.getY(), 3, 3, who.getHeight());
+        if (куда != null) {
+            who.WalkTo(куда);
+        }
         ++this.повтор;
     }
 
@@ -95,7 +99,7 @@ public final class Скука extends NothingToDo {
         if (this.шаг == КРУГИ && who.age % 30 == 0) {
             this.идтиПоКругу(who);
         } else if (this.шаг == ЗАДУМАЛСЯ && who.age % 60 == 0) {
-            who.eyes().глядетьГоловой(who.getEyePos().add(0.0, -6.0, 0.0), 120);
+            who.eyes().глядетьГоловой(who.getEyePos().add(0.0, -6.0, 0.0), 240);
         }
     }
 
@@ -110,6 +114,7 @@ public final class Скука extends NothingToDo {
         who.пешком(false);
         who.безЛопаты(false);
         who.строить(true);
+        who.задуматься(0);
         who.eyes().отпустить();
         who.скукуСбросить(this.шаг == ЗАДУМАЛСЯ ? 15.0f : 30.0f);
         McFriend.LOGGER.info("Боря: скука — {} (уровень {})", this.name(), who.скука());

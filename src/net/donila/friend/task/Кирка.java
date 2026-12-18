@@ -271,15 +271,30 @@ public final class Кирка {
 
     public int своя(BoryaEntity who, Item что) {
         Integer n = this.своя.get(что);
-        return n == null ? 0 : Math.min(n, Кирка.сколькоУНего(who, что));
+        if (n == null) {
+            return 0;
+        }
+        int уНего = Кирка.сколькоУНего(who, что);
+        if (уНего <= 0) {
+            // Список «своей» руды мог разойтись с мешком (переложил, потерял,
+            // съел печкой). Возвращаем 0 и убираем запись, чтобы не врать.
+            this.своя.remove(что);
+            return 0;
+        }
+        return Math.min(n, уНего);
     }
 
     public Map<Item, Integer> своя(BoryaEntity who) {
         LinkedHashMap<Item, Integer> есть = new LinkedHashMap<Item, Integer>();
-        for (Item что : this.своя.keySet()) {
-            int n = this.своя(who, что);
-            if (n <= 0) continue;
-            есть.put(что, n);
+        Iterator<Map.Entry<Item, Integer>> и = this.своя.entrySet().iterator();
+        while (и.hasNext()) {
+            Map.Entry<Item, Integer> е = и.next();
+            int n = Math.min(е.getValue(), Кирка.сколькоУНего(who, е.getKey()));
+            if (n <= 0) {
+                и.remove();
+                continue;
+            }
+            есть.put(е.getKey(), n);
         }
         return есть;
     }
@@ -1071,7 +1086,7 @@ public final class Кирка {
 
     PlayerEntity рудуТебе(BoryaEntity who) {
         PlayerEntity ты = this.рудуТебеКому == null ? null : who.getWorld().getPlayerByUuid(this.рудуТебеКому);
-        return ты != null && ты.isAlive() && !ты.isSpectator() && (double)who.distanceTo((Entity)ты) <= 64.0 ? ты : null;
+        return ты != null && ты.isAlive() && !ты.isSpectator() && ты.getWorld() == who.getWorld() && (double)who.distanceTo((Entity)ты) <= 64.0 ? ты : null;
     }
 
     static boolean естьХозяйкина(BoryaEntity who) {

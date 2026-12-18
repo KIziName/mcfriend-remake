@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.Sounds;
 import net.donila.friend.talk.Speaks;
@@ -48,12 +49,16 @@ public final class Bubbles {
             }
             return;
         }
+        MinecraftClient игра = MinecraftClient.getInstance();
+        // Реплики чужого Бори не показываем (issue #73).
+        if (игра.player != null && who instanceof BoryaEntity && !((BoryaEntity)who).мой(игра.player)) {
+            return;
+        }
         Bubble облако = говорящий.bubble();
         String текст = облако.текст();
         if (текст == null || текст.isEmpty()) {
             return;
         }
-        MinecraftClient игра = MinecraftClient.getInstance();
         EntityRenderDispatcher рисует = игра.getEntityRenderDispatcher();
         if (рисует.getSquaredDistanceToCamera(who) > 576.0) {
             return;
@@ -93,6 +98,7 @@ public final class Bubbles {
         java.util.Map<Integer, Integer> сейчас = new java.util.HashMap<Integer, Integer>();
         for (Entity рядом : игра.world.getOtherEntities(игра.player, игра.player.getBoundingBox().expand(32.0))) {
             if (!(рядом instanceof Speaks)) continue;
+            if (рядом instanceof BoryaEntity && !((BoryaEntity)рядом).мой(игра.player)) continue;
             Speaks говорит = (Speaks)рядом;
             if (рядом.squaredDistanceTo((Entity)игра.player) > 1024.0) continue;
             Bubble облако = говорит.bubble();

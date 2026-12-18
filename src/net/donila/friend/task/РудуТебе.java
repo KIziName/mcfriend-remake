@@ -72,15 +72,29 @@ implements Task {
         this.trip = -1;
         this.кончил = this.ты == null || who.кирка().своя(who).isEmpty();
         who.кирка().рудуТебеВ = -1L;
-        if (!this.кончил) {
-            McFriend.LOGGER.info("Боря: «Отдай мне руду» — несу тебе свою руду: {}", who.кирка().своя(who));
+        if (this.кончил) {
+            // Раньше на «Отдай мне руду» без руды Боря молчал — игрок думал,
+            // что кнопка сломалась (issue #72).
+            if (this.ты != null) {
+                Remark.сказать(who, Lines.ШАХТА_НЕТ_РУДЫ, null);
+                McFriend.LOGGER.info("Боря: «Отдай мне руду» — руды нет, сказать тебе нечего");
+            }
+            return;
         }
+        McFriend.LOGGER.info("Боря: «Отдай мне руду» — несу тебе свою руду: {}", who.кирка().своя(who));
     }
 
     @Override
     public void tick(BoryaEntity who) {
         boolean долго;
         if (this.кончил || this.ты == null) {
+            return;
+        }
+        if (this.ты.getWorld() != who.getWorld()) {
+            // Игрок ушёл в другое измерение: его координаты в чужом мире,
+            // Боря шёл бы «в никуда» до таймаута (issue #72).
+            McFriend.LOGGER.info("Боря: «Отдай мне руду» — ты в другом мире, оставляю руду при себе");
+            this.кончил = true;
             return;
         }
         boolean bl = долго = who.age - this.с > 300;
@@ -117,6 +131,12 @@ implements Task {
                 к.отдал((Item)е.getKey(), взял.getCount());
                 Toss.подНоги((LivingEntity)who, взял, this.ты.getPos());
             }
+            if (осталось > 0) {
+                // В мешке не нашлось — снимаем с трекинга, чтобы «своя(who)»
+                // не врало «сколько я добыл».
+                к.отдал((Item)е.getKey(), осталось);
+                McFriend.LOGGER.info("Боря: «Отдай мне руду» — {} ×{} числилось, а в мешке нет", е.getKey(), осталось);
+            }
         }
         if (кинул > 0) {
             Remark.сказать(who, Lines.ШАХТА_ОТДАЛ_РУДУ, null);
@@ -129,7 +149,7 @@ implements Task {
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.кончил || this.ты == null || !this.ты.isAlive();
+        return this.кончил || this.ты == null || !this.ты.isAlive() || this.ты.getWorld() != who.getWorld();
     }
 
     @Override
@@ -143,6 +163,9 @@ implements Task {
     }
 
     public static void нажал(BoryaEntity who, PlayerEntity ты) {
+        if (ты == null || ты.isSpectator()) {
+            return;
+        }
         if (who.плохоОтносится()) {
             Remark.сказать(who, Lines.ОТНОШЕНИЯ_ПЛОХО, null);
             return;

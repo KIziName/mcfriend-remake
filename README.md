@@ -3,7 +3,7 @@
 ## Что это
 
 Fabric-мод для Minecraft 1.21.1 (Java 21) от автора **DoNila**.
-`fabric.mod.json`: id `mcfriend`, версия **1.5.23**, название «Боря» (Borya).
+`fabric.mod.json`: id `mcfriend`, версия **1.5.33**, название «Боря» (Borya).
 Лицензия: **All-Rights-Reserved**, но автор разрешил сообществу дописывать
 и портировать мод без монетизации — см. `docs/AUTHOR_PERMISSION.md`.
 
@@ -86,7 +86,7 @@ Fabric-мод для Minecraft 1.21.1 (Java 21) от автора **DoNila**.
 | `move/`, `nodes/` | 18+9 | навигация, поиск пути, граф узлов |
 | `home/`, `place/` | 14+3 | «дом», кровати, зоны, метки построек |
 | `talk/` | 13 | диалоги: загрузка фраз, звуки, запись, команды |
-| `mind/` | 5 | LLM-клиент, промпт, память, настройки, лог чата |
+| `mind/` | 2 | LLM-клиент (`Llm.java`) и настройки (`Settings.java`) |
 | `face/`, `perception/` | 11+4 | «глаза»/зрение, слух, описание блоков, погода |
 | `skills/` | 7 | прогресс и данные дерева навыков |
 | `diary/` | 4 | дневник: что/где/когда запомнил |
@@ -107,15 +107,18 @@ Fabric-мод для Minecraft 1.21.1 (Java 21) от автора **DoNila**.
 ## Ключевые механики
 
 ### Мозг и диалоги
-- `mind/Llm.java` — POST в OpenAI-совместимый endpoint (по умолчанию
-  `http://127.0.0.1:11434/v1/chat/completions`, модель `friend`, temperature 0.7,
-  max_tokens 120, таймаут 60 с). Один daemon-поток `mcfriend-mind`, асинхронный `CompletableFuture`.
-- `mind/Prompt.java` — большой system-промпт: Боря «не ассистент», не знает названий предметов,
-  должен описывать внешний вид, называть цвет, говорить максимум 1–2 предложения и 1 вопрос.
-- `mind/Mind.java` — очередь ответов + блокировка от Concurrent-запросов.
-- `mind/Transcript.java` — лог всех запросов/ответов в HTML: `<game_dir>/mcfriend-chat.html` (обновляется каждые 3 с).
-- `talk/Lines.java` + `assets/mcfriend/lines/*.md` — 465 готовых диалоговых сценариев с
-  пометками (`пауза N`, «тебе», «храбрится», «впервые» и т.п.), включительно с русской и английской озвучкой.
+- `mind/Llm.java` — POST в OpenAI-совместимый endpoint. Адрес, ключ и модель
+  читаются из `config/mcfriend.json` и переменных `MCFRIEND_LLM_*`; значения
+  по умолчанию — `https://anymodel.org/v1/chat/completions` и
+  `am/nemotron-3-ultra-550b-a55b`. Запросы идут в ограниченном daemon-пуле
+  `mcfriend-llm` (очередь до 32), серверный тик не блокируется.
+- `mind/Settings.java` — загрузка/сохранение `config/mcfriend.json`, включая
+  `enabled`, `boryaAi`, `ownerOnly`, `compatMods`, `lowGraphics` и таймауты.
+- `talk/ChatWithBorya.java` — слушает чат игроков и просит `Llm` ответить
+  за своего Борю в радиусе слышимости.
+- `talk/Lines.java` + `assets/mcfriend/lines/*.md` — ~490 готовых диалоговых
+  сценариев (RU) и ~486 в `lines_en/` (EN) с пометками (`пауза N`, «тебе»,
+  «храбрится», «впервые» и т.п.).
 - `face/Eyes.java`, `perception/Descriptions.java` — что Боря «видит»: блоки и существа вокруг, расстояние, свет.
 
 ### Поведение
@@ -324,8 +327,11 @@ llama.cpp, vLLM. Для локального сервера ключ не нуж
 
 ## Порты и версии
 
-Рабочая сборка сейчас: **Fabric, Minecraft 1.21.1** (`build/libs/mcfriend-1.5.23.jar`).
-План порта на NeoForge/Forge и 1.21.11 — в `PORT_PLAN.md`.
+Актуальная сборка: **Fabric, Minecraft 1.21.1** (`build/libs/mcfriend-1.5.33.jar`).
+Порты **NeoForge 1.21.1** (`neoforge/build/libs/mcfriend-neoforge-1.5.33.jar`) и
+**Forge 1.21.1** (`forge/build/libs/mcfriend-forge-1.5.33.jar`) собираются из
+переименованного байткода; итог и проверки — в `forge/PORT_REPORT.md`,
+`neoforge/PORT_REPORT.md`. Сборка под 1.21.11 — в `PORT_PLAN.md`.
 
 ## Авторы и лицензия
 

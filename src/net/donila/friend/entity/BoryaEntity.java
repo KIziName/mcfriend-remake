@@ -192,6 +192,9 @@ Speaks {
     private static final TrackedData<NbtCompound> FACE = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.NBT_COMPOUND);
     private final Eyes eyes = new Eyes((MobEntity)this, FACE).головаСвоя(false);
     private static final TrackedData<NbtCompound> SAYS = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.NBT_COMPOUND);
+    // UUID хозяина нужен клиенту, чтобы показать реплики только своего Бори
+    // в мультиплеере. Поле хозяин в NBT на клиент не уходит.
+    private static final TrackedData<NbtCompound> ВЛАДЕЛЕЦ = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.NBT_COMPOUND);
     private static final TrackedData<Integer> VEIN = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Float> VEIN_HOLD = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Integer> LIE = DataTracker.registerData(BoryaEntity.class, (TrackedDataHandler)TrackedDataHandlerRegistry.INTEGER);
@@ -556,12 +559,39 @@ Speaks {
         return this.хозяин;
     }
 
+    private static NbtCompound владелецNbt(UUID кто) {
+        NbtCompound тег = new NbtCompound();
+        if (кто != null) {
+            тег.putUuid("Хозяин", кто);
+        }
+        return тег;
+    }
+
+    private void обновитьВладельца() {
+        if (this.dataTracker != null) {
+            this.dataTracker.set(ВЛАДЕЛЕЦ, BoryaEntity.владелецNbt(this.хозяин));
+        }
+    }
+
     public void хозяин(UUID кто) {
         this.хозяин = кто;
+        this.обновитьВладельца();
+    }
+
+    public UUID хозяинДляКлиента() {
+        if (!this.getWorld().isClient) {
+            return this.хозяин;
+        }
+        NbtCompound тег = (NbtCompound)this.dataTracker.get(ВЛАДЕЛЕЦ);
+        return тег != null && тег.containsUuid("Хозяин") ? тег.getUuid("Хозяин") : null;
     }
 
     public boolean мой(PlayerEntity игрок) {
-        return игрок != null && (this.хозяин == null || this.хозяин.equals(игрок.getUuid()));
+        if (игрок == null) {
+            return false;
+        }
+        UUID кто = this.хозяинДляКлиента();
+        return кто == null || кто.equals(игрок.getUuid());
     }
 
     public int дальнийУровень() {
@@ -895,6 +925,7 @@ Speaks {
         super.initDataTracker(builder);
         builder.add(FACE, Eyes.начало());
         builder.add(SAYS, Bubble.начало());
+        builder.add(ВЛАДЕЛЕЦ, BoryaEntity.владелецNbt(null));
         builder.add(VEIN, 0);
         builder.add(VEIN_HOLD, Float.valueOf(0.0f));
         builder.add(LIE, -1);
@@ -3543,6 +3574,7 @@ Speaks {
         this.дальнийОпыт = nbt.getFloat("ДальнийОпыт");
         this.дальнийУровень = nbt.getInt("ДальнийУровень");
         this.хозяин = nbt.containsUuid("Хозяин") ? nbt.getUuid("Хозяин") : null;
+        this.обновитьВладельца();
         int проводы = nbt.getInt("Проводы");
         this.проводить = проводы >= 0 && проводы < Проводить.values().length ? Проводить.values()[проводы] : Проводить.НЕТ;
         this.отказалиПроводить = nbt.getBoolean("ПроводыОтказ");

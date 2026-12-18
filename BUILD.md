@@ -24,7 +24,7 @@
 SIGSEGV были на **21.0.13.1** (и системный OpenJDK, и Temurin игры).
 
 
-Готовый мод: `build/libs/mcfriend-1.0.0.jar`.
+Готовый мод: `build/libs/mcfriend-1.5.33.jar`.
 
 ## Что где лежит
 
