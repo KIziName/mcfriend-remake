@@ -6,6 +6,7 @@ package net.donila.friend.home;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -179,6 +180,8 @@ public final class BoryaBed {
                 }
             } else if (this.уступитьДругому(мир, who)) {
                 this.потерял(who, null, "это кровать другого Бори");
+            } else if (Compat.smartNpcОхраняемыйБлок(мир, this.где)) {
+                this.потерял(who, null, "кровать у соседа SmartNpc");
             } else if (!(this.назначена || дом != null && BoryaBed.вДоме(дом, this.где))) {
                 this.потерял(who, null, "она не в главном доме");
             } else if (!this.назначена && BoryaBed.кроватейВДоме(мир, дом) < 2) {
@@ -323,7 +326,7 @@ public final class BoryaBed {
 
     static int кроватейВДоме(ServerWorld мир, HomeMemory.Дом дом) {
         Placed поставил = Placed.of(мир);
-        return (int)мир.getPointOfInterestStorage().getSortedTypesAndPositions(тип -> тип.matchesKey(PointOfInterestTypes.HOME), где -> поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где), BlockPos.ofFloored((double)дом.x(), (double)дом.низ(), (double)дом.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).count();
+        return (int)мир.getPointOfInterestStorage().getSortedTypesAndPositions(тип -> тип.matchesKey(PointOfInterestTypes.HOME), где -> поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где) && !Compat.smartNpcОхраняемыйБлок(мир, где), BlockPos.ofFloored((double)дом.x(), (double)дом.низ(), (double)дом.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).count();
     }
 
     public static Set<BlockPos> кроватиТвои(ServerWorld мир, BoryaEntity who) {
@@ -334,7 +337,7 @@ public final class BoryaBed {
         }
         BlockPos своя = who.кровать().где();
         Placed поставил = Placed.of(мир);
-        мир.getPointOfInterestStorage().getSortedTypesAndPositions(тип -> тип.matchesKey(PointOfInterestTypes.HOME), где -> поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где) && !где.equals(своя), BlockPos.ofFloored((double)дом.x(), (double)дом.низ(), (double)дом.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).forEach(пара -> твои.add((BlockPos)пара.getSecond()));
+        мир.getPointOfInterestStorage().getSortedTypesAndPositions(тип -> тип.matchesKey(PointOfInterestTypes.HOME), где -> поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где) && !где.equals(своя) && !Compat.smartNpcОхраняемыйБлок(мир, где), BlockPos.ofFloored((double)дом.x(), (double)дом.низ(), (double)дом.z()), 48, PointOfInterestStorage.OccupationStatus.ANY).forEach(пара -> твои.add((BlockPos)пара.getSecond()));
         return твои;
     }
 
@@ -352,7 +355,7 @@ public final class BoryaBed {
             от = BlockPos.ofFloored((double)дом.x(), (double)дом.низ(), (double)дом.z());
         }
         Placed поставил = Placed.of(мир);
-        return мир.getPointOfInterestStorage().getSortedTypesAndPositions(тип -> тип.matchesKey(PointOfInterestTypes.HOME), где -> !игроков.contains(где) && поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где), от, 48, PointOfInterestStorage.OccupationStatus.ANY).map(пара -> (BlockPos)пара.getSecond()).findFirst().orElse(null);
+        return мир.getPointOfInterestStorage().getSortedTypesAndPositions(тип -> тип.matchesKey(PointOfInterestTypes.HOME), где -> !игроков.contains(где) && поставил.есть((BlockPos)где) && BoryaBed.изголовье(мир, где) && BoryaBed.вДоме(дом, где) && !Compat.smartNpcОхраняемыйБлок(мир, где), от, 48, PointOfInterestStorage.OccupationStatus.ANY).map(пара -> (BlockPos)пара.getSecond()).findFirst().orElse(null);
     }
 
     public BlockPos замена(ServerWorld мир) {
@@ -461,6 +464,10 @@ public final class BoryaBed {
         BlockPos голова = this.где;
         BlockState s = мир.getBlockState(голова);
         BlockPos ноги = голова.offset(((Direction)s.get((Property)BedBlock.FACING)).getOpposite());
+        if (Compat.smartNpcОхраняемыйБлок(мир, голова) || Compat.smartNpcОхраняемыйБлок(мир, ноги)) {
+            McFriend.LOGGER.info("Боря: кровать {} у соседа SmartNpc — не беру", голова.toShortString());
+            return;
+        }
         BlockState н = мир.getBlockState(ноги);
         long ночь = мир.getTimeOfDay() / 24000L;
         if (ночь != this.ночьПереносов) {
@@ -506,6 +513,10 @@ public final class BoryaBed {
     public static void поставить(ServerWorld мир, BoryaEntity who, Block кровать, BlockPos голова, Direction смотрит) {
         BlockState s = (BlockState)кровать.getDefaultState().with((Property)BedBlock.FACING, (Comparable)смотрит);
         BlockPos ноги = голова.offset(смотрит.getOpposite());
+        if (Compat.smartNpcОхраняемыйБлок(мир, голова) || Compat.smartNpcОхраняемыйБлок(мир, ноги)) {
+            McFriend.LOGGER.info("Боря: место {} у соседа SmartNpc — кровать не ставлю", голова.toShortString());
+            return;
+        }
         мир.setBlockState(ноги, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.FOOT), 3);
         мир.setBlockState(голова, (BlockState)s.with((Property)BedBlock.PART, (Comparable)BedPart.HEAD), 3);
         BlockSoundGroup звук = s.getSoundGroup();
@@ -608,6 +619,9 @@ public final class BoryaBed {
     }
 
     private static boolean влезет(ServerWorld мир, BlockPos к) {
+        if (Compat.smartNpcОхраняемыйБлок(мир, к)) {
+            return false;
+        }
         BlockState s = мир.getBlockState(к);
         BlockPos под = к.down();
         return s.getFluidState().isEmpty() && (s.isAir() || s.isReplaceable()) && мир.getBlockState(под).isSideSolidFullSquare((BlockView)мир, под, Direction.UP);

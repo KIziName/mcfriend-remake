@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -263,6 +264,7 @@ implements Task {
         if (!who.нораОткрыть().isEmpty() && (object = who.getWorld()) instanceof ServerWorld) {
             ServerWorld мир = (ServerWorld)object;
             for (BlockPos где : who.нораОткрыть()) {
+                if (Compat.smartNpcОхраняемыйБлок(мир, где)) continue;
                 мир.breakBlock(где, true, (Entity)who);
                 who.подобрать(где);
             }

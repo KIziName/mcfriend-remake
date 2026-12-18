@@ -389,6 +389,30 @@ the `create` namespace and reflection, so nothing changes without Create, and
   train/contraption, dangerous machines, Create gear and the refusal to break
   Create blocks; RU/EN files in `assets/mcfriend/lines*/mod_create_*.md`.
 
+## SmartNpc compatibility
+
+As with Create, the mod does not depend on the SmartNpc API: classes, mods
+and blocks are recognised via reflection and the `smart_npc` namespace; without
+SmartNpc nothing changes, and `"compatMods": false` disables the whole layer.
+
+- **Neutral NPCs:** a `PlayerNpcEntity` (namespace `smart_npc`) is a neighbour,
+  not a monster. Borya does not treat it as an enemy, attack it, hit back or
+  fear it as a threat.
+- **Home, chest and bed:** an NPC's home area
+  (`PlayerNpcHomeUtil.getHome`: `origin`..`+width-1`/`+depth-1`, height
+  `origin.y..origin.y+6`), its owned chest (`getOwnedChestPos`, including the
+  other half of a double chest) and the bed a sleeping NPC occupies are treated
+  as someone else's. Borya never breaks them, places blocks in them, takes from
+  them, opens or uses them (building, dismantling, furnace, chests, beds, mines,
+  farm, wood, burrow, etc.).
+- **Lines:** neighbour greeting, refusal to touch an NPC's chest and home/bed;
+  RU/EN files in `assets/mcfriend/lines*/mod_smart_npc_*.md`.
+- **Verification:** the reflection was checked against the SmartNpc 2.0.8 JARs
+  for NeoForge and Fabric; a NeoForge 1.21.1 dedicated server starts with the
+  real SmartNpc 2.0.8 (+ Architectury 13.0.12) without errors and `Compat`
+  detects `smart_npc`. In-game scenarios with an NPC (home/chest/bed) have not
+  been played through on a live SmartNpc yet.
+
 ## Authors and license
 
 The mod author is **DoNila** (`net.donila.friend`). Base rights are fixed in the

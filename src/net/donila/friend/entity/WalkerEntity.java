@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.debug.RouteReport;
 import net.donila.friend.debug.TickMeter;
 import net.donila.friend.diary.Where;
@@ -1894,6 +1895,9 @@ extends PathAwareEntity {
         if (this.squaredDistanceTo(Vec3d.ofCenter((Vec3i)at)) > 9.0) {
             return;
         }
+        if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), at)) {
+            return;
+        }
         BlockState state = this.getWorld().getBlockState(at);
         if ((Terrain.shut(state) || Terrain.shutGate((BlockView)this.getWorld(), at)) && (mech = Terrain.mechPos((BlockView)this.getWorld(), at, this.getBlockPos())) != null && !Terrain.plate(this.getWorld().getBlockState(mech))) {
             this.toPress = mech;
@@ -2052,6 +2056,11 @@ extends PathAwareEntity {
         }
         if (this.turnTo(this.opened)) {
             return true;
+        }
+        if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), this.opened)) {
+            this.opened = null;
+            this.дверьДела = false;
+            return false;
         }
         BlockState state = this.getWorld().getBlockState(this.opened);
         if (Terrain.openableDoor(state) && !Terrain.shut(state)) {
@@ -2218,6 +2227,7 @@ extends PathAwareEntity {
         }
         ломать.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
         for (BlockPos клетка : ломать) {
+            if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), клетка)) continue;
             BlockState state = this.getWorld().getBlockState(клетка);
             double ticks = Breaking.ticks((BlockView)this.getWorld(), клетка, state, (LivingEntity)this);
             if (ticks >= 1000000.0) continue;
@@ -2253,6 +2263,11 @@ extends PathAwareEntity {
     }
 
     private void выкапывать(BlockPos клетка, BlockState state) {
+        if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), клетка)) {
+            this.stopDigging();
+            this.carryOn("блок соседа SmartNpc");
+            return;
+        }
         if (!клетка.equals(this.digging)) {
             this.stopDigging();
             this.digging = клетка;
@@ -2483,6 +2498,11 @@ extends PathAwareEntity {
         } else if (!this.глядетьГлазами(centre, true)) {
             this.getLookControl().lookAt(centre.x, centre.y, centre.z);
         }
+        if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), cell)) {
+            this.laying = false;
+            this.carryOn("место соседа SmartNpc");
+            return true;
+        }
         this.takeBrick(brick);
         if (!this.place(this.getMainHandStack(), against, side)) {
             McFriend.LOGGER.info(this.ярлык() + "Ходок: не дал положить блок в {} — пересчитываю", cell.toShortString());
@@ -2531,6 +2551,10 @@ extends PathAwareEntity {
     }
 
     private boolean place(ItemStack stack, BlockPos against, Direction side) {
+        BlockPos куда = against.offset(side);
+        if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), against) || Compat.smartNpcОхраняемыйБлок(this.getWorld(), куда)) {
+            return false;
+        }
         Item item = stack.getItem();
         if (!(item instanceof BlockItem)) {
             return false;
@@ -2564,6 +2588,11 @@ extends PathAwareEntity {
         for (BlockPos other : this.breaking) {
             if (other.getY() <= cell.getY()) continue;
             cell = other;
+        }
+        if (Compat.smartNpcОхраняемыйБлок(this.getWorld(), cell)) {
+            this.stopDigging();
+            this.carryOn("блок соседа SmartNpc");
+            return false;
         }
         Vec3d centre = Vec3d.ofCenter((Vec3i)cell);
         if (this.getEyePos().squaredDistanceTo(centre) > 10.240000000000002) {
@@ -4088,11 +4117,17 @@ extends PathAwareEntity {
     private boolean дверьСтанет(BlockPos at) {
         BlockPos below;
         World level = this.getWorld();
+        if (Compat.smartNpcОхраняемыйБлок(level, at) || Compat.smartNpcОхраняемыйБлок(level, at.up())) {
+            return false;
+        }
         return !(!level.getBlockState(below = at.down()).isSideSolidFullSquare((BlockView)level, below, Direction.UP) || !level.getBlockState(at).isReplaceable() && level.getFluidState(at).isEmpty() || !level.getBlockState(at.up()).isReplaceable() && level.getFluidState(at.up()).isEmpty());
     }
 
     private boolean дверь(BlockPos at) {
         World level = this.getWorld();
+        if (Compat.smartNpcОхраняемыйБлок(level, at) || Compat.smartNpcОхраняемыйБлок(level, at.up())) {
+            return false;
+        }
         List<Box> выход = this.выходИзКлетки(at);
         for (int строго = 1; строго >= 0; --строго) {
             for (Direction side : Direction.Type.HORIZONTAL) {
@@ -4178,6 +4213,7 @@ extends PathAwareEntity {
         for (Direction side : Direction.Type.HORIZONTAL) {
             BlockState другой = (BlockState)низ.with((Property)DoorBlock.FACING, (Comparable)side);
             if (this.створкаЗадевает(другой, низГде, выход) || this.створкаЗадевает(другой, низГде, тело)) continue;
+            if (Compat.smartNpcОхраняемыйБлок(level, низГде) || Compat.smartNpcОхраняемыйБлок(level, низГде.up())) continue;
             level.setBlockState(низГде, другой, 3);
             level.setBlockState(низГде.up(), (BlockState)другой.with((Property)DoorBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 3);
             McFriend.LOGGER.info(this.ярлык() + "Ходок: створка двери в {} на дороге ({} {}) — повернул дверь", new Object[]{низГде.toShortString(), move.kind(), move.to().toShortString()});
@@ -4188,6 +4224,10 @@ extends PathAwareEntity {
     private boolean dryShaft(Move move) {
         BlockPos at = move.from();
         World level = this.getWorld();
+        if (Compat.smartNpcОхраняемыйБлок(level, at) || Compat.smartNpcОхраняемыйБлок(level, at.up())) {
+            this.carryOn("сухая шахта: блок соседа SmartNpc");
+            return true;
+        }
         if (!at.equals(this.шахтаГде)) {
             this.шахтаГде = at;
             this.шахтаШаг = 0;
@@ -4221,8 +4261,14 @@ extends PathAwareEntity {
             }
             this.шахтаПауза = 0;
             List<BlockPos> стенки = Moves.shaftWalls((BlockView)level, at);
-            if (!стенки.isEmpty()) {
-                BlockPos стенка = стенки.get(0);
+            BlockPos стенка = null;
+            for (BlockPos к : стенки) {
+                if (!Compat.smartNpcОхраняемыйБлок(level, к)) {
+                    стенка = к;
+                    break;
+                }
+            }
+            if (стенка != null) {
                 BlockState земля = Blocks.DIRT.getDefaultState();
                 level.setBlockState(стенка, земля, 3);
                 this.swingHand(Hand.MAIN_HAND);

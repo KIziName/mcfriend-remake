@@ -271,6 +271,9 @@ public final class Лишнее {
         if (p == null || !мир.canSetBlock(p)) {
             return false;
         }
+        if (Compat.smartNpcОхраняемыйБлок(мир, p)) {
+            return false;
+        }
         net.minecraft.block.BlockState s = мир.getBlockState(p);
         return s.getBlock() instanceof ChestBlock || Compat.createХранилищеБлок(s);
     }

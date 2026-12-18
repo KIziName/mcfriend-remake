@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -626,7 +627,7 @@ public final class Роща {
     }
 
     static boolean годно(ServerWorld мир, BlockPos p, BlockState саженец) {
-        return мир.canSetBlock(p) && ЗапасБлоков.Яма.сверхуМожно(мир.getBlockState(p)) && мир.getFluidState(p).isEmpty() && саженец.canPlaceAt((WorldView)мир, p) && мир.getBlockState(p.up()).getCollisionShape((BlockView)мир, p.up()).isEmpty();
+        return !Compat.smartNpcОхраняемыйБлок(мир, p) && !Compat.smartNpcОхраняемыйБлок(мир, p.up()) && мир.canSetBlock(p) && ЗапасБлоков.Яма.сверхуМожно(мир.getBlockState(p)) && мир.getFluidState(p).isEmpty() && саженец.canPlaceAt((WorldView)мир, p) && мир.getBlockState(p.up()).getCollisionShape((BlockView)мир, p.up()).isEmpty();
     }
 
     boolean посадить(ServerWorld мир, BoryaEntity who, Лунка л) {

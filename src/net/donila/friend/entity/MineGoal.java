@@ -3,6 +3,7 @@
  */
 package net.donila.friend.entity;
 
+import net.donila.friend.compat.Compat;
 import java.util.EnumSet;
 import net.donila.friend.entity.FriendEntity;
 import net.donila.friend.perception.Eyes;
@@ -130,6 +131,11 @@ extends Goal {
         this.progress += this.stepFor(state);
         this.friend.getWorld().setBlockBreakingInfo(this.friend.getId(), this.target, Math.min(9, (int)(this.progress * 10.0)));
         if (this.progress >= 1.0) {
+            if (Compat.smartNpcОхраняемыйБлок(this.friend.getWorld(), this.target)) {
+                this.clearCracks();
+                this.target = null;
+                return;
+            }
             this.friend.getWorld().breakBlock(this.target, true, (Entity)this.friend);
             this.friend.onMined(this.target);
             this.clearCracks();

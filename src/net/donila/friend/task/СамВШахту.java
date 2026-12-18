@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -1904,6 +1905,10 @@ implements Task {
 
     private void бить(BoryaEntity who, ServerWorld мир, СвояШахта.Поход п, BlockPos б, BlockState s) {
         ItemStack кирка;
+        if (Compat.smartNpcНельзя(who, б)) {
+            this.бью = null;
+            return;
+        }
         if (!б.equals(this.бью)) {
             this.новыйУдар(who, мир, б);
             Кирка к = who.кирка();
@@ -1954,6 +1959,10 @@ implements Task {
     }
 
     private void копнуть(BoryaEntity who, ServerWorld мир, BlockPos где, BlockState s) {
+        if (Compat.smartNpcНельзя(who, где)) {
+            this.бью = null;
+            return;
+        }
         if (!где.equals(this.бью)) {
             this.новыйУдар(who, мир, где);
             who.инструментДля(s);

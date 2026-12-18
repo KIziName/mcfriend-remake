@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -684,7 +685,7 @@ public final class Кирка {
         ArrayList<BlockPos> годные = new ArrayList<BlockPos>();
         ArrayList<BlockPos> горячие = new ArrayList<BlockPos>();
         for (BlockPos к2 : BlockPos.iterate((BlockPos)б.add(-4, -6, -4), (BlockPos)б.add(4, 2, 4))) {
-            if (к2.equals(б) || к2.down().equals(б) || плохие.contains(к2.asLong()) || к2.getX() == б.getX() && к2.getZ() == б.getZ() && к2.getY() > б.getY() || сыплется && к2.getX() == б.getX() && к2.getZ() == б.getZ() && к2.getY() < б.getY()) continue;
+            if (к2.equals(б) || к2.down().equals(б) || плохие.contains(к2.asLong()) || Compat.smartNpcОхраняемыйБлок(мир, к2) || к2.getX() == б.getX() && к2.getZ() == б.getZ() && к2.getY() > б.getY() || сыплется && к2.getX() == б.getX() && к2.getZ() == б.getZ() && к2.getY() < б.getY()) continue;
             if (new Box(б).squaredMagnitude(Кирка.глазаВ(who, к2)) > рука || Кирка.лава(мир, к2.down()) || Кирка.лава(мир, к2.down(2))) continue;
             boolean пусто = true;
             for (int y = 0; y < рост && пусто; ++y) {
@@ -747,7 +748,7 @@ public final class Кирка {
                     if (dx * dx + dy * dy + dz * dz > r * r) continue;
                     к.set(центр.getX() + dx, центр.getY() + dy, центр.getZ() + dz);
                     BlockState s = мир.getBlockState((BlockPos)к);
-                    if (!Кирка.поНавыку(s) || this.неТрогать.containsKey(к) || (сам ? к.getSquaredDistance((Vec3i)this.самОт) > 256.0 : Vec3d.ofCenter((Vec3i)к).distanceTo(ты.getPos()) > 24.0)) continue;
+                    if (!Кирка.поНавыку(s) || this.неТрогать.containsKey(к) || Compat.smartNpcОхраняемыйБлок(мир, к) || (сам ? к.getSquaredDistance((Vec3i)this.самОт) > 256.0 : Vec3d.ofCenter((Vec3i)к).distanceTo(ты.getPos()) > 24.0)) continue;
                     годные.add(к.toImmutable());
                 }
             }
@@ -807,10 +808,15 @@ public final class Кирка {
     boolean начать(ServerWorld мир, BoryaEntity who, BlockPos начало) {
         BlockState s = мир.getBlockState(начало);
         ПодЗемлёй.Руда какая = ПодЗемлёй.руда(s);
-        if (какая == null) {
+        if (какая == null || Compat.smartNpcНельзя(who, начало)) {
             return false;
         }
-        this.жила = new Жила(ПодЗемлёй.жила((World)мир, начало, какая), какая, s);
+        Set<BlockPos> блоки = ПодЗемлёй.жила((World)мир, начало, какая);
+        блоки.removeIf(б -> Compat.smartNpcОхраняемыйБлок(мир, б));
+        if (блоки.isEmpty()) {
+            return false;
+        }
+        this.жила = new Жила(блоки, какая, s);
         this.мои.addAll(this.жила.блоки);
         this.плохиеМеста.clear();
         this.отложены.clear();
@@ -837,7 +843,7 @@ public final class Кирка {
                 double д = Vec3d.ofCenter((Vec3i)б).squaredDistanceTo(глаза);
                 Integer раз = this.отложены.get(б);
                 if (раз != null && (проход == 0 || раз >= ОТЛОЖИТЬ_РАЗ)) continue;
-                if (д >= ближе || !Кирка.рудаЛи(мир, б, this.жила) || !Кирка.открыт(мир, б) || this.неТрогать.containsKey(б) || Кирка.подТобой(ты, б) || Placed.of(мир).есть(б) || Кирка.лаваУ(мир, who, б) != null || Кирка.водаУ(мир, б)) continue;
+                if (д >= ближе || !Кирка.рудаЛи(мир, б, this.жила) || !Кирка.открыт(мир, б) || this.неТрогать.containsKey(б) || Compat.smartNpcОхраняемыйБлок(мир, б) || Кирка.подТобой(ты, б) || Placed.of(мир).есть(б) || Кирка.лаваУ(мир, who, б) != null || Кирка.водаУ(мир, б)) continue;
                 лучшая = б;
                 ближе = д;
             }

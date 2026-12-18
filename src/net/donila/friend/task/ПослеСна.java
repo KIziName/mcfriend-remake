@@ -5,6 +5,7 @@ package net.donila.friend.task;
 
 import java.util.Locale;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -148,6 +149,9 @@ implements Task {
         BlockPos голова = ПослеСна.изголовье(где, s);
         BlockState г = мир.getBlockState(голова);
         if (!(г.getBlock() instanceof BedBlock) || голова.equals(who.кровать().где())) {
+            return false;
+        }
+        if (Compat.smartNpcНельзя(who, где) || Compat.smartNpcОхраняемыйБлок(мир, голова)) {
             return false;
         }
         ItemStack кровать = new ItemStack((ItemConvertible)г.getBlock());

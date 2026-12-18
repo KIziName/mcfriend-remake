@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.home.BoryaBed;
@@ -846,6 +847,9 @@ public final class ЗапасБлоков {
         }
 
         static boolean можноКопать(ServerWorld мир, BlockPos к, HomeMemory.Дом дом, PlayerEntity ты) {
+            if (Compat.smartNpcОхраняемыйБлок(мир, к) || Compat.smartNpcОхраняемыйБлок(мир, к.up())) {
+                return false;
+            }
             if (!(мир.canSetBlock(к) && Яма.земля(мир.getBlockState(к)) && Яма.сверхуМожно(мир.getBlockState(к.up())))) {
                 return false;
             }

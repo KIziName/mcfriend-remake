@@ -35,6 +35,9 @@ public final class Сундуки {
                         || p.getY() < низ || p.getY() > верх) {
                         continue;
                     }
+                    if (Compat.smartNpcОхраняемыйБлок(мир, p)) {
+                        continue;
+                    }
                     BlockState состояние = мир.getBlockState(p);
                     if (состояние.getBlock() instanceof ChestBlock || Compat.createХранилищеБлок(состояние)) {
                         найдено.add(p);

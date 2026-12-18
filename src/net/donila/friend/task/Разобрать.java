@@ -303,6 +303,10 @@ implements Task {
                 McFriend.LOGGER.info("Боря: разбор — {} теперь блок Create, не трогаю", б.toShortString());
                 continue;
             }
+            if (Compat.smartNpcНельзя(who, б)) {
+                постройка.забыть(б);
+                continue;
+            }
             Long до = this.позже.get(б);
             if (до != null && сейчас < до) continue;
             есть.add(б);

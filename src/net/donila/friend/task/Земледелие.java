@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.BranchPerks;
@@ -114,6 +115,9 @@ public final class Земледелие implements Task {
             who.WalkTo(цель);
             return;
         }
+        if (Compat.smartNpcОхраняемыйБлок(мир, цель) || Compat.smartNpcОхраняемыйБлок(мир, цель.up())) {
+            return;
+        }
         BlockState state = мир.getBlockState(цель);
         boolean убрал = false;
         if (state.getBlock() instanceof CropBlock && ((CropBlock)state.getBlock()).isMature(state)) {
@@ -164,6 +168,9 @@ public final class Земледелие implements Task {
             for (int dz = -р; dz <= р; ++dz) {
                 for (int dy = -3; dy <= 1; ++dy) {
                     к.set(ноги.getX() + dx, ноги.getY() + dy, ноги.getZ() + dz);
+                    if (Compat.smartNpcОхраняемыйБлок(мир, к) || Compat.smartNpcОхраняемыйБлок(мир, к.up())) {
+                        continue;
+                    }
                     BlockState state = мир.getBlockState((BlockPos)к);
                     if (!(state.getBlock() instanceof FarmlandBlock)) {
                         continue;

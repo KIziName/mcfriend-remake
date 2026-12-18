@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -1739,6 +1740,10 @@ implements Task {
 
     private boolean удар(BoryaEntity who, ServerWorld мир, BlockPos где, BlockState s) {
         Vec3d середина;
+        if (Compat.smartNpcНельзя(who, где)) {
+            this.бьёт = null;
+            return false;
+        }
         if (!где.equals(this.бьёт)) {
             this.бьёт = где.toImmutable();
             this.сделано = 0.0;
@@ -1985,7 +1990,7 @@ implements Task {
             return;
         }
         BlockState вНогах = мир.getBlockState(клетка);
-        if (!вНогах.isAir() && вНогах.isReplaceable()) {
+        if (!вНогах.isAir() && вНогах.isReplaceable() && !Compat.smartNpcОхраняемыйБлок(мир, клетка)) {
             мир.breakBlock(клетка, false, (Entity)who);
         }
         if (!мир.getBlockState(клетка).isAir() || !this.поставить(who, мир, клетка, р.столб)) {
@@ -2053,6 +2058,9 @@ implements Task {
 
     private boolean поставить(BoryaEntity who, ServerWorld мир, BlockPos где, List<BlockPos> куда) {
         Item item;
+        if (Compat.smartNpcНельзя(who, где)) {
+            return false;
+        }
         ItemStack чем = Wood.чемСтавить(who, !this.безБрёвен());
         if (чем.isEmpty() || !((item = чем.getItem()) instanceof BlockItem)) {
             return false;
@@ -2218,6 +2226,10 @@ implements Task {
             return true;
         }
         if (под.isAir() || под.isReplaceable()) {
+            if (Compat.smartNpcОхраняемыйБлок(мир, опора)) {
+                McFriend.LOGGER.info("Боря: дрова — мостик: {} у соседа SmartNpc, не трогаю", опора.toShortString());
+                return false;
+            }
             if (!под.isAir()) {
                 мир.breakBlock(опора, false, (Entity)who);
             }

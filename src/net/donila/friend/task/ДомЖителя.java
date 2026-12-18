@@ -5,6 +5,7 @@ package net.donila.friend.task;
 
 import java.util.Map;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -72,7 +73,7 @@ final class ДомЖителя {
                     if (!(ящикВМире instanceof ChestBlockEntity)) continue;
                     BlockPos p = ящикВМире.getPos();
                     double d = who.squaredDistanceTo(Vec3d.ofCenter((Vec3i)p));
-                    if (Math.abs(p.getY() - я.getY()) > 4 || d > ближе || недостать.containsKey(p.asLong()) || net.donila.friend.box.Box.trapped((World)мир, p) || дом != null && BoryaBed.вДоме(дом, p) || !who.шахта().можноТуда(who, p) || !Structures.естьЧасть(мир, p) || (чья = Structures.какая(мир, p)) == null || !"деревня".equals(чья.группа()) || ДомЖителя.злыеРядом(мир, Vec3d.ofCenter((Vec3i)p))) continue;
+                    if (Math.abs(p.getY() - я.getY()) > 4 || d > ближе || недостать.containsKey(p.asLong()) || Compat.smartNpcОхраняемыйБлок(мир, p) || net.donila.friend.box.Box.trapped((World)мир, p) || дом != null && BoryaBed.вДоме(дом, p) || !who.шахта().можноТуда(who, p) || !Structures.естьЧасть(мир, p) || (чья = Structures.какая(мир, p)) == null || !"деревня".equals(чья.группа()) || ДомЖителя.злыеРядом(мир, Vec3d.ofCenter((Vec3i)p))) continue;
                     if (ящикВМире instanceof LootableInventory) {
                         LootableInventory добыча = (LootableInventory)ящикВМире;
                         добыча.generateLoot(null);

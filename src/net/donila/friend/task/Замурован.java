@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Breaking;
@@ -459,6 +460,10 @@ implements Task {
         мир.setBlockBreakingInfo(who.getId(), где, Math.min(9, (int)(this.сделано * 10.0)));
         if (this.сделано >= 1.0) {
             мир.setBlockBreakingInfo(who.getId(), где, -1);
+            if (Compat.smartNpcОхраняемыйБлок(мир, где)) {
+                this.цель = null;
+                return;
+            }
             мир.breakBlock(где, true, (Entity)who);
             this.сломал = где;
             this.цель = null;
@@ -566,6 +571,9 @@ implements Task {
     }
 
     private static boolean можноСломать(ServerWorld мир, BlockPos где) {
+        if (Compat.smartNpcОхраняемыйБлок(мир, где)) {
+            return false;
+        }
         BlockState блок = мир.getBlockState(где);
         float прочность = блок.getHardness((BlockView)мир, где);
         return !блок.isAir() && прочность >= 0.0f && прочность < 30.0f;

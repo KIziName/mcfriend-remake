@@ -6,6 +6,7 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Burrow;
 import net.minecraft.block.BlockState;
@@ -162,7 +163,7 @@ final class Pillar {
         }
         this.прыгнулС = null;
         BlockState вНогах = мир.getBlockState(клетка);
-        if (!вНогах.isAir() && вНогах.isReplaceable()) {
+        if (!вНогах.isAir() && вНогах.isReplaceable() && !Compat.smartNpcОхраняемыйБлок(мир, клетка)) {
             мир.breakBlock(клетка, false, (Entity)who);
         }
         if (!мир.getBlockState(клетка).isAir() || !Burrow.поставить(who, мир, клетка)) {

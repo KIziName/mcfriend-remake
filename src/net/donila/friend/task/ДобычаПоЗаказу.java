@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Breaking;
@@ -216,6 +217,12 @@ public final class ДобычаПоЗаказу implements Task {
             }
         }
         BlockPos цель = this.цели.get(0);
+        if (Compat.smartNpcОхраняемыйБлок(мир, цель)) {
+            Compat.smartNpcНельзя(who, цель);
+            this.убратьЦель(who);
+            this.сброситьУдар();
+            return;
+        }
         if (мир.getBlockState(цель).getBlock() != нужный) {
             this.убратьЦель(who);
             this.сброситьУдар();
@@ -386,6 +393,10 @@ public final class ДобычаПоЗаказу implements Task {
                     this.ставлюНа = null;
                     return false;
                 }
+                if (Compat.smartNpcОхраняемыйБлок(мир, this.ставлюНа)) {
+                    this.ставлюНа = null;
+                    return false;
+                }
                 Block какой = ((net.minecraft.item.BlockItem)блок.getItem()).getBlock();
                 BlockState поставить = какой.getDefaultState();
                 мир.setBlockState(this.ставлюНа, поставить);
@@ -411,6 +422,7 @@ public final class ДобычаПоЗаказу implements Task {
         }
         BlockPos ноги = who.getBlockPos();
         if (!мир.getBlockState(ноги).isReplaceable() || !мир.getBlockState(ноги.up(2)).isReplaceable()
+            || Compat.smartNpcОхраняемыйБлок(мир, ноги)
             || this.блокДляСтолба(who).isEmpty()) {
             return false;
         }
@@ -502,6 +514,9 @@ public final class ДобычаПоЗаказу implements Task {
         if (состояние.isAir()) {
             return;
         }
+        if (Compat.smartNpcОхраняемыйБлок(мир, где)) {
+            return;
+        }
         ItemStack вернуть = new ItemStack(состояние.getBlock().asItem());
         мир.breakBlock(где, false, (net.minecraft.entity.Entity)who);
         if (вернуть.isEmpty()) {
@@ -562,7 +577,7 @@ public final class ДобычаПоЗаказу implements Task {
                 for (int dy = -1; dy <= 1; ++dy) {
                     for (int dz = -1; dz <= 1; ++dz) {
                         BlockPos с = б.add(dx, dy, dz);
-                        if (!видел.add(с) || this.столб.contains(с) || мир.getBlockState(с).getBlock() != порода) {
+                        if (!видел.add(с) || this.столб.contains(с) || Compat.smartNpcОхраняемыйБлок(мир, с) || мир.getBlockState(с).getBlock() != порода) {
                             continue;
                         }
                         очередь.add(с);
@@ -640,7 +655,7 @@ public final class ДобычаПоЗаказу implements Task {
             if (где.getY() < низМира || где.getY() >= верхМира) {
                 continue;
             }
-            if (отметки.есть(где) || this.столб.contains(где) || !мир.isChunkLoaded(где.getX() >> 4, где.getZ() >> 4)) {
+            if (отметки.есть(где) || this.столб.contains(где) || Compat.smartNpcОхраняемыйБлок(мир, где) || !мир.isChunkLoaded(где.getX() >> 4, где.getZ() >> 4)) {
                 continue;
             }
             if (рядом != null && где.getSquaredDistance(рядом) > 1024.0) {

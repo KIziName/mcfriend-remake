@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
@@ -301,6 +302,9 @@ public final class Enemies {
     public static boolean злой(MobEntity м) {
         Angerable нейтральный;
         if (!м.isAlive() || м.isRemoved()) {
+            return false;
+        }
+        if (Compat.этоУмныйНпс((Entity)м)) {
             return false;
         }
         if (м.getCommandTags().contains("mcfriend_povtor")) {

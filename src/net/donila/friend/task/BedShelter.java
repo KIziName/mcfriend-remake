@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -210,6 +211,9 @@ public final class BedShelter {
 
     public static BlockPos годится(ServerWorld мир, BlockPos голова, Direction смотрит, double рост) {
         BlockPos ноги = голова.offset(смотрит.getOpposite());
+        if (Compat.smartNpcОхраняемыйБлок(мир, голова) || Compat.smartNpcОхраняемыйБлок(мир, ноги)) {
+            return null;
+        }
         if (!BedShelter.клетка(мир, голова) || !BedShelter.клетка(мир, ноги)) {
             return null;
         }
@@ -227,6 +231,9 @@ public final class BedShelter {
     }
 
     static boolean клетка(ServerWorld мир, BlockPos к) {
+        if (Compat.smartNpcОхраняемыйБлок(мир, к)) {
+            return false;
+        }
         BlockState s = мир.getBlockState(к);
         if (!s.getFluidState().isEmpty() || s.isIn(BlockTags.FIRE) || !s.isAir() && !s.isReplaceable()) {
             return false;

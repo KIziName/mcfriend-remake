@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.task.Wood;
@@ -353,7 +354,7 @@ public final class СвояШахта {
             int земля = мир.getChunkManager().getChunkGenerator().getHeight(ступень.getX(), ступень.getZ(), Heightmap.Type.OCEAN_FLOOR_WG, (HeightLimitView)мир, мир.getChunkManager().getNoiseConfig());
             for (int i = 0; i < 3; ++i) {
                 BlockPos к = ступень.up(i);
-                if (к.getY() >= земля || !мир.getBlockState(к).getCollisionShape((BlockView)мир, к).isEmpty() || !мир.getFluidState(к).isEmpty()) continue;
+                if (к.getY() >= земля || Compat.smartNpcОхраняемыйБлок(мир, к) || !мир.getBlockState(к).getCollisionShape((BlockView)мир, к).isEmpty() || !мир.getFluidState(к).isEmpty()) continue;
                 мир.setBlockState(к, (к.getY() == земля - 1 ? Blocks.GRASS_BLOCK : (к.getY() >= земля - 4 ? Blocks.DIRT : (к.getY() >= 0 ? Blocks.STONE : Blocks.DEEPSLATE))).getDefaultState(), 3);
             }
         }

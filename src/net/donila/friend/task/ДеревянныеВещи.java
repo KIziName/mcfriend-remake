@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
@@ -416,7 +417,7 @@ public final class ДеревянныеВещи {
                 if (кусок == null) continue;
                 for (BlockEntity be : кусок.getBlockEntities().values()) {
                     BlockPos p2 = be.getPos();
-                    if (!(be instanceof ChestBlockEntity) || Math.abs(p2.getX() - cx) > 24 || Math.abs(p2.getZ() - cz) > 24 || p2.getY() < дом.низ() - 1 || p2.getY() > дом.верх() + 1 || !BoryaBed.вДоме(дом, p2) || net.donila.friend.box.Box.trapped((World)мир, p2)) continue;
+                    if (!(be instanceof ChestBlockEntity) || Math.abs(p2.getX() - cx) > 24 || Math.abs(p2.getZ() - cz) > 24 || p2.getY() < дом.низ() - 1 || p2.getY() > дом.верх() + 1 || !BoryaBed.вДоме(дом, p2) || Compat.smartNpcОхраняемыйБлок(мир, p2) || net.donila.friend.box.Box.trapped((World)мир, p2)) continue;
                     сундуки.add(p2.toImmutable());
                 }
             }
@@ -504,7 +505,7 @@ public final class ДеревянныеВещи {
                             for (int z = 0; z < 16; ++z) {
                                 BlockPos p;
                                 double д;
-                                if (!часть.getBlockState(x, y, z).isOf(Blocks.CRAFTING_TABLE) || !((д = (p = new BlockPos(ChunkSectionPos.getBlockCoord((int)кx) + x, низЧасти + y, ChunkSectionPos.getBlockCoord((int)кz) + z)).getSquaredDistance((Vec3i)где)) <= ближе)) continue;
+                                if (!часть.getBlockState(x, y, z).isOf(Blocks.CRAFTING_TABLE) || !((д = (p = new BlockPos(ChunkSectionPos.getBlockCoord((int)кx) + x, низЧасти + y, ChunkSectionPos.getBlockCoord((int)кz) + z)).getSquaredDistance((Vec3i)где)) <= ближе) || Compat.smartNpcОхраняемыйБлок(мир, p)) continue;
                                 ближе = д;
                                 лучший = p;
                             }
@@ -538,6 +539,9 @@ public final class ДеревянныеВещи {
     }
 
     public static boolean можноПоставить(ServerWorld мир, BoryaEntity who, BlockPos p) {
+        if (Compat.smartNpcОхраняемыйБлок(мир, p)) {
+            return false;
+        }
         BlockState там = мир.getBlockState(p);
         if (!(там.isReplaceable() && там.getFluidState().isEmpty() && мир.getBlockState(p.down()).isSideSolidFullSquare((BlockView)мир, p.down(), Direction.UP))) {
             return false;
@@ -585,6 +589,9 @@ public final class ДеревянныеВещи {
 
     public static boolean забратьВерстак(BoryaEntity who, ServerWorld мир, BlockPos где) {
         if (где == null || !мир.getBlockState(где).isOf(Blocks.CRAFTING_TABLE)) {
+            return false;
+        }
+        if (Compat.smartNpcНельзя(who, где)) {
             return false;
         }
         who.swingHand(Hand.MAIN_HAND);

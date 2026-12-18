@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -1335,7 +1336,15 @@ implements Task {
 
     static boolean свободна(ServerWorld мир, BlockPos где) {
         BlockState s = мир.getBlockState(где);
-        return s.getBlock() instanceof BedBlock && s.get((Property)BedBlock.PART) == BedPart.HEAD && (Boolean)s.get((Property)BedBlock.OCCUPIED) == false;
+        if (!(s.getBlock() instanceof BedBlock) || s.get((Property)BedBlock.PART) != BedPart.HEAD || (Boolean)s.get((Property)BedBlock.OCCUPIED) != false) {
+            return false;
+        }
+        if (Compat.smartNpcОхраняемыйБлок(мир, где)) {
+            return false;
+        }
+        Direction смотрит = (Direction)s.get((Property)BedBlock.FACING);
+        BlockPos ноги = где.offset(смотрит.getOpposite());
+        return !Compat.smartNpcОхраняемыйБлок(мир, ноги);
     }
 
     static boolean рядом(BoryaEntity who, BlockPos кровать) {

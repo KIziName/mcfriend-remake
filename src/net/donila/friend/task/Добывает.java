@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.item.КиркаХозяйки;
 import net.donila.friend.meter.Tiredness;
@@ -134,6 +135,9 @@ implements Task {
     }
 
     private static BlockState зажечь(ServerWorld мир, BlockPos б, BlockState s) {
+        if (Compat.smartNpcОхраняемыйБлок(мир, б)) {
+            return s;
+        }
         if (s.getBlock() instanceof RedstoneOreBlock && !((Boolean)s.get((Property)RedstoneOreBlock.LIT)).booleanValue()) {
             s = (BlockState)s.with((Property)RedstoneOreBlock.LIT, (Comparable)Boolean.valueOf(true));
             мир.setBlockState(б, s, 3);
@@ -548,6 +552,12 @@ implements Task {
 
     private void бить(BoryaEntity who, ServerWorld мир, Кирка к, BlockPos б) {
         ItemStack кирка;
+        if (Compat.smartNpcНельзя(who, б)) {
+            к.недостать(мир, б);
+            this.цель = null;
+            this.бью = null;
+            return;
+        }
         Кирка.Жила жила = к.жила;
         PlayerEntity ты = Кирка.ты(мир, who, 64.0);
         if (Кирка.подТобой(ты, б)) {

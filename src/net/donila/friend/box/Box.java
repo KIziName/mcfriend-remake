@@ -35,6 +35,9 @@ public final class Box {
 
     public static Inventory at(World level, BlockPos where) {
         Inventory box;
+        if (Compat.smartNpcОхраняемыйБлок(level, where)) {
+            return null;
+        }
         if (Box.trapped(level, where)) {
             return null;
         }

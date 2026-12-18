@@ -133,6 +133,9 @@ public final class СтройкаКоманда {
         }
         for (Чертёж.Элемент э : чертёж.элементы()) {
             BlockPos где = центр.add(э.смещение());
+            if (Compat.smartNpcОхраняемыйБлок(мир, где)) {
+                return false;
+            }
             BlockState состояние = мир.getBlockState(где);
             if (состояние.isAir() || состояние.isReplaceable()) {
                 continue;
@@ -177,6 +180,9 @@ public final class СтройкаКоманда {
         double лучшееРасстояние = Double.MAX_VALUE;
         for (BlockPos где : BlockPos.iterate(центр.getX() - 10, центр.getY() - 5, центр.getZ() - 10, центр.getX() + 10, центр.getY() + 5, центр.getZ() + 10)) {
             if (!мир.isChunkLoaded(где.getX() >> 4, где.getZ() >> 4)) {
+                continue;
+            }
+            if (Compat.smartNpcОхраняемыйБлок(мир, где)) {
                 continue;
             }
             BlockState состояние = мир.getBlockState(где);

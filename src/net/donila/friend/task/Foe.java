@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.debug.Откуда;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
@@ -647,7 +648,7 @@ implements Task {
         who.строить(false);
         who.строитьЕслиНет(false);
         this.через = null;
-        if (who.hurtTime > 0 && who.getAttacker() instanceof MobEntity) {
+        if (who.hurtTime > 0 && who.getAttacker() instanceof MobEntity && !Compat.этоУмныйНпс((Entity)who.getAttacker())) {
             boolean бежит;
             boolean bl = бежит = this.шаг == Шаг.В_КОМНАТУ && this.ещёБежитВКомнату(who);
             if (бежит || this.шаг == Шаг.ДОМА || this.шаг == Шаг.ДВЕРЬ || this.шаг == Шаг.В_КОМНАТУ) {
@@ -676,6 +677,7 @@ implements Task {
         if (!(кто instanceof Faint) && !who.нораОткрыть().isEmpty() && (object = who.getWorld()) instanceof ServerWorld) {
             ServerWorld мир = (ServerWorld)object;
             for (BlockPos где : who.нораОткрыть()) {
+                if (Compat.smartNpcОхраняемыйБлок(мир, где)) continue;
                 мир.breakBlock(где, true, (Entity)who);
                 who.подобрать(где);
             }
@@ -1323,6 +1325,9 @@ implements Task {
     }
 
     private MobEntity страшный(BoryaEntity who, PlayerEntity ты) {
+        if (this.моб != null && Compat.этоУмныйНпс((Entity)this.моб)) {
+            this.моб = null;
+        }
         Enemies враги = who.враги();
         MobEntity м = враги.стрелок(who);
         if (м == null) {
@@ -1348,7 +1353,7 @@ implements Task {
 
     private static boolean битУТебя(BoryaEntity who) {
         PlayerEntity ты = Foe.игрок(who, 32.0);
-        return ты != null && who.ранен() && who.getAttacker() instanceof MobEntity && who.age - who.getLastAttackedTime() <= 40 && (double)ты.distanceTo((Entity)who) <= 4.0;
+        return ты != null && who.ранен() && who.getAttacker() instanceof MobEntity && !Compat.этоУмныйНпс((Entity)who.getAttacker()) && who.age - who.getLastAttackedTime() <= 40 && (double)ты.distanceTo((Entity)who) <= 4.0;
     }
 
     private boolean стрелаНаБегу(BoryaEntity who) {
@@ -1365,6 +1370,9 @@ implements Task {
             return false;
         }
         Entity entity = чем.getAttacker();
+        if (Compat.этоУмныйНпс(entity)) {
+            return false;
+        }
         MobEntity от = entity instanceof MobEntity ? (стрелок = (MobEntity)entity) : this.страшный(who, null);
         String string = доТебя = ты == null ? "—" : String.format(Locale.ROOT, "%.1f", Float.valueOf(ты.distanceTo((Entity)who)));
         if (!this.вКоробку(who, мир, от, true) && !this.зарыться(who, мир, true)) {
@@ -1885,7 +1893,7 @@ implements Task {
             return false;
         }
         MobEntity злой = who.враги().нацелился(who);
-        if (злой == null && (livingEntity = who.getAttacker()) instanceof MobEntity && (м = (MobEntity)livingEntity).isAlive()) {
+        if (злой == null && (livingEntity = who.getAttacker()) instanceof MobEntity && !Compat.этоУмныйНпс((Entity)livingEntity) && (м = (MobEntity)livingEntity).isAlive()) {
             злой = м;
         }
         this.дом = места;

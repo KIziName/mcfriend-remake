@@ -61,7 +61,7 @@ public final class Печка {
 
     static AbstractFurnaceBlockEntity тут(ServerWorld мир, BlockPos p) {
         AbstractFurnaceBlockEntity печь;
-        if (p == null || !мир.getBlockState(p).isOf(Blocks.FURNACE)) {
+        if (p == null || !мир.getBlockState(p).isOf(Blocks.FURNACE) || Compat.smartNpcОхраняемыйБлок(мир, p)) {
             return null;
         }
         BlockEntity be = мир.getBlockEntity(p);
@@ -74,7 +74,7 @@ public final class Печка {
     }
 
     static AbstractFurnaceBlockEntity тутЕда(ServerWorld мир, BlockPos p) {
-        if (p == null || !Печка.дляЕды(мир.getBlockState(p))) {
+        if (p == null || !Печка.дляЕды(мир.getBlockState(p)) || Compat.smartNpcОхраняемыйБлок(мир, p)) {
             return null;
         }
         BlockEntity be = мир.getBlockEntity(p);
@@ -227,6 +227,9 @@ public final class Печка {
         if (Compat.createОхраняемыйБлок(мир.getBlockState(где))) {
             return false;
         }
+        if (Compat.smartNpcНельзя(who, где)) {
+            return false;
+        }
         if (!мир.getBlockState(где).isAir() && !мир.breakBlock(где, true, who)) {
             return false;
         }
@@ -243,6 +246,9 @@ public final class Печка {
     }
 
     static boolean забрать(BoryaEntity who, ServerWorld мир, BlockPos где) {
+        if (Compat.smartNpcНельзя(who, где)) {
+            return false;
+        }
         AbstractFurnaceBlockEntity печь = Печка.тут(мир, где);
         if (печь == null || !печь.isEmpty()) {
             return false;

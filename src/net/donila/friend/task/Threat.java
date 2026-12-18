@@ -5,6 +5,7 @@ package net.donila.friend.task;
 
 import java.util.Optional;
 import java.util.UUID;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -29,6 +30,9 @@ public final class Threat {
         Angerable нейтральный;
         MobEntity моб;
         if (!(кто instanceof MobEntity) || !(моб = (MobEntity)кто).isAlive()) {
+            return false;
+        }
+        if (Compat.этоУмныйНпс(кто)) {
             return false;
         }
         if (Threat.наНас((Entity)Threat.цель(моб))) {

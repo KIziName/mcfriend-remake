@@ -120,6 +120,9 @@ public final class Said {
         if (Lines.CREATE.contains(вид)) {
             return 2400L;
         }
+        if (Lines.SMART_NPC.contains(вид)) {
+            return 2400L;
+        }
         if (Lines.НЕ_ПОЙДУ.equals(вид) || Lines.РАЗБУДИЛ.equals(вид) || Lines.ОЧНУЛСЯ.equals(вид) || Lines.ПАДАЮ.equals(вид) || Lines.КРОВАТЬ_ЗАНЯЛ.equals(вид) || Lines.УСТУПИЛ.equals(вид) || Lines.ИДУ_ЗА_ТОБОЙ.equals(вид) || Lines.ЗЛЮСЬ.equals(вид) || Lines.ЗАМУРОВАН_ЗЛЮСЬ.equals(вид) || Lines.ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.ДОБЫЧА_ЗЛЮСЬ.equals(вид) || Lines.ДОБЫЧА_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.ВОДА_ЗЛЮСЬ.equals(вид) || Lines.ВОДА_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.ПЕЧКА_ЗЛЮСЬ.equals(вид) || Lines.ПЕЧКА_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.НОВАЯ_КРОВАТЬ.equals(вид) || Lines.КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ.equals(вид) || Lines.КРОВАТЬ_УЖЕ_НЕ_МОЯ.equals(вид) || Lines.НЕСУ_А_ТЫ_ЗОВЁШЬ.equals(вид)) {
             return 600L;
         }
