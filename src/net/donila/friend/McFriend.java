@@ -257,6 +257,7 @@ implements ModInitializer {
         }
         // Последним: копирует уже зарегистрированные русские команды.
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> net.donila.friend.talk.КомандыEn.зеркала(dispatcher));
+        net.donila.friend.compat.Compat.проверить();
         LOGGER.info("Мод готов: environment={}", client ? "client" : "server");
     }
 

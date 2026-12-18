@@ -31,3 +31,6 @@
 28. Elytra... Pretty. But what do I need them for? Well, thanks. [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 29. Elytra for me? I can't fly, but thanks! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 30. Elytra? No clue what to do with them. But thanks! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
+31. Refined radiance! It glows all by itself! [сияние] [взгляд удивление] [тебе]
+32. Shadow steel?! Now that's rare! [тень] [взгляд удивление] [тебе]
+33. Chromatic compound! A real engineering marvel! [хром] [взгляд удивление] [тебе]

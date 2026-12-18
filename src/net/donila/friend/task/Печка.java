@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -221,6 +222,9 @@ public final class Печка {
         // Порядок важен: сначала место и освобождение — и только потом
         // берём печку из мешка. И ломаем стоящее с дропом, чтобы не потерять.
         if (!ДеревянныеВещи.можноПоставить(мир, who, где)) {
+            return false;
+        }
+        if (Compat.createОхраняемыйБлок(мир.getBlockState(где))) {
             return false;
         }
         if (!мир.getBlockState(где).isAir() && !мир.breakBlock(где, true, who)) {

@@ -4,6 +4,7 @@
 package net.donila.friend.box;
 
 import java.util.function.Predicate;
+import net.donila.friend.compat.Compat;
 import net.minecraft.block.BarrelBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -44,7 +45,12 @@ public final class Box {
             return ChestBlock.getInventory((ChestBlock)chest, (BlockState)state, (World)level, (BlockPos)where, (boolean)true);
         }
         BlockEntity entity = level.getBlockEntity(where);
-        return entity instanceof Inventory ? (box = (Inventory)entity) : null;
+        if (entity instanceof Inventory) {
+            return (Inventory)entity;
+        }
+        // Create item_vault хранит вещи в NeoForge ItemStackHandler, а не в
+        // ванильном Inventory — заворачиваем его без compile-зависимости.
+        return Compat.createХранилище(entity);
     }
 
     public static boolean trapped(World level, BlockPos where) {

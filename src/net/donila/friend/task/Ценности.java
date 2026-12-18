@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -31,6 +32,10 @@ public final class Ценности {
     public static String метка(ItemStack s) {
         if (s.isEmpty()) {
             return null;
+        }
+        String create = Compat.createЦенность(s);
+        if (create != null) {
+            return create;
         }
         if (s.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
             return "зачарованное яблоко";

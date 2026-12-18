@@ -4,13 +4,13 @@
 
 ```
 ./gradlew -p neoforge build   -> BUILD SUCCESSFUL
-neoforge/build/libs/mcfriend-neoforge-1.5.33.jar — ~5,1 МБ, 845 классов
+neoforge/build/libs/mcfriend-neoforge-1.5.33.jar — ~5,1 МБ, 846 классов
 ```
 
 Проверка JAR:
 
 ```
-unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.33.jar | grep -c '\.class' -> 845
+unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.33.jar | grep -c '\.class' -> 846
 unzip -t  neoforge/build/libs/mcfriend-neoforge-1.5.33.jar                     -> OK
 ```
 
@@ -59,6 +59,8 @@ cp ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.
 
 - `Мод готов: environment=server`;
 - `Done (20.950s)! For help, type "help"`;
+- с установленным **Create 6.0.10 (NeoForge)** мод стартует без ошибок,
+  в логе `Боря: совместимость — включена да, чужие моды: create`;
 - после исправления карты в логе **нет** `NoSuchMethodError`,
   `NoClassDefFoundError`, ошибок миксинов и падений тиков — сервер отработал
   до таймаута 100 с чисто.
@@ -74,6 +76,6 @@ cp ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.
 
 ## Итог
 
-- **Сборка:** зелёная, JAR целый, 845 классов.
+- **Сборка:** зелёная, JAR целый, 846 классов.
 - **Выделенный сервер NeoForge 1.21.1:** мод загружается и тикает без ошибок.
 - **Клиент:** не проверялся в этой итерации.

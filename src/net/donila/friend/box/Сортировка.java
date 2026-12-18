@@ -1,5 +1,6 @@
 package net.donila.friend.box;
 
+import net.donila.friend.compat.Compat;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
@@ -37,6 +38,7 @@ public final class Сортировка {
         if (s.getItem() instanceof ToolItem || s.getItem() instanceof SwordItem || s.isIn(ItemTags.PICKAXES) || s.isIn(ItemTags.AXES) || s.isIn(ItemTags.SHOVELS)
                 || s.isIn(ItemTags.HOES) || s.isIn(ItemTags.SWORDS)
                 || s.getItem() instanceof ArmorItem
+                || Compat.createОборудование(s)
                 || s.isOf(Items.SHIELD) || s.isOf(Items.BOW) || s.isOf(Items.CROSSBOW)
                 || s.isOf(Items.TRIDENT) || s.isOf(Items.ARROW) || s.isOf(Items.SPECTRAL_ARROW)) {
             return ИНСТРУМЕНТЫ;
@@ -61,7 +63,8 @@ public final class Сортировка {
 
         // Руды и минералы — по точным суффиксам и списку.
         String путь = Registries.ITEM.getId(s.getItem()).getPath();
-        if (путь.endsWith("_ore") || путь.startsWith("raw_")
+        if (путь.startsWith("crushed_raw_")
+                || путь.endsWith("_ore") || путь.startsWith("raw_")
                 || путь.endsWith("_ingot") || путь.endsWith("_nugget")
                 || s.isOf(Items.DIAMOND) || s.isOf(Items.EMERALD) || s.isOf(Items.COAL)
                 || s.isOf(Items.CHARCOAL) || s.isOf(Items.LAPIS_LAZULI) || s.isOf(Items.QUARTZ)

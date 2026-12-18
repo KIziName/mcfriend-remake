@@ -117,6 +117,9 @@ public final class Said {
         if (Lines.УДАРИЛИ_СОННОГО.equals(вид) || Lines.ДАЛ_СДАЧИ.equals(вид) || Lines.НЕ_ДОГНАЛ.equals(вид) || Lines.ОТСТАЛ.equals(вид) || Lines.ЗАМУРОВАН_ЗАЧЕМ.equals(вид) || Lines.ЗАМУРОВАН_ЛОМАЮ.equals(вид) || Lines.ЗАМУРОВАН_УКРЫТИЕ.equals(вид) || Lines.ЗАМУРОВАН_ПРЕДУПРЕЖДАЮ.equals(вид) || Lines.ЗАМУРОВАН_УХОЖУ.equals(вид) || Lines.ВОДА_СТОЛКНУЛ.equals(вид) || Lines.ЦЕННОЕ.equals(вид) || Lines.ДОЛГИЙ_БЕГ.equals(вид)) {
             return 20L;
         }
+        if (Lines.CREATE.contains(вид)) {
+            return 2400L;
+        }
         if (Lines.НЕ_ПОЙДУ.equals(вид) || Lines.РАЗБУДИЛ.equals(вид) || Lines.ОЧНУЛСЯ.equals(вид) || Lines.ПАДАЮ.equals(вид) || Lines.КРОВАТЬ_ЗАНЯЛ.equals(вид) || Lines.УСТУПИЛ.equals(вид) || Lines.ИДУ_ЗА_ТОБОЙ.equals(вид) || Lines.ЗЛЮСЬ.equals(вид) || Lines.ЗАМУРОВАН_ЗЛЮСЬ.equals(вид) || Lines.ЗАМУРОВАН_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.ДОБЫЧА_ЗЛЮСЬ.equals(вид) || Lines.ДОБЫЧА_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.ВОДА_ЗЛЮСЬ.equals(вид) || Lines.ВОДА_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.ПЕЧКА_ЗЛЮСЬ.equals(вид) || Lines.ПЕЧКА_ДРОВА_ЗЛЮСЬ.equals(вид) || Lines.НОВАЯ_КРОВАТЬ.equals(вид) || Lines.КРОВАТЬ_СМЕНИЛАСЬ_В_ПУТИ.equals(вид) || Lines.КРОВАТЬ_УЖЕ_НЕ_МОЯ.equals(вид) || Lines.НЕСУ_А_ТЫ_ЗОВЁШЬ.equals(вид)) {
             return 600L;
         }

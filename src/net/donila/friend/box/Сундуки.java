@@ -2,6 +2,7 @@ package net.donila.friend.box;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.donila.friend.compat.Compat;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.server.world.ServerWorld;
@@ -35,7 +36,7 @@ public final class Сундуки {
                         continue;
                     }
                     BlockState состояние = мир.getBlockState(p);
-                    if (состояние.getBlock() instanceof ChestBlock) {
+                    if (состояние.getBlock() instanceof ChestBlock || Compat.createХранилищеБлок(состояние)) {
                         найдено.add(p);
                     }
                 }

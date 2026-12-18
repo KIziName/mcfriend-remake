@@ -4,13 +4,13 @@
 
 ```
 cd forge && ./gradlew build
--> forge/build/libs/mcfriend-forge-1.5.33.jar  (~5,0 МБ, 843 класса)
+-> forge/build/libs/mcfriend-forge-1.5.33.jar  (~5,0 МБ, 844 класса)
 ```
 
 Проверка JAR:
 
 ```
-unzip -l forge/build/libs/mcfriend-forge-1.5.33.jar | grep -c '\.class'  -> 843
+unzip -l forge/build/libs/mcfriend-forge-1.5.33.jar | grep -c '\.class'  -> 844
 unzip -t  forge/build/libs/mcfriend-forge-1.5.33.jar                     -> OK
 ```
 
@@ -78,6 +78,6 @@ unzip -t  forge/build/libs/mcfriend-forge-1.5.33.jar                     -> OK
 
 ## Итог
 
-- **Сборка:** зелёная (`BUILD SUCCESSFUL`), JAR целый, 843 класса.
+- **Сборка:** зелёная (`BUILD SUCCESSFUL`), JAR целый, 844 класса.
 - **Выделенный сервер Forge 1.21.1:** мод инициализируется и тикает без ошибок.
 - **Клиент:** не проверялся в этой итерации.

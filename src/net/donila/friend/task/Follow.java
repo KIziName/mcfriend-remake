@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Появление;
 import net.donila.friend.meter.Tiredness;
@@ -759,6 +760,20 @@ implements Task {
     // Хозяин в лодке: Боря садится в ту же лодку, а не плывёт следом (issue #45).
     private boolean сЛодкой(BoryaEntity who) {
         Entity транспорт = this.player.getVehicle();
+        if (транспорт != null && Compat.createТранспорт(транспорт)) {
+            if (who.hasVehicle()) {
+                return true;
+            }
+            if (who.squaredDistanceTo(транспорт) <= 25.0 && who.startRiding(транспорт, true)) {
+                return true;
+            }
+            if (who.age - this.лодкаВ >= 20 || this.лодкаКуда == null || транспорт.getBlockPos().getSquaredDistance((Vec3i)this.лодкаКуда) > 2.25) {
+                this.лодкаКуда = транспорт.getBlockPos();
+                who.WalkTo(this.лодкаКуда);
+                this.лодкаВ = who.age;
+            }
+            return true;
+        }
         if (транспорт instanceof BoatEntity лодка) {
             if (who.hasVehicle()) {
                 return true;

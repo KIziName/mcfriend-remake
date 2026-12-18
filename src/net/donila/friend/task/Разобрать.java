@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.move.Carved;
@@ -295,6 +296,11 @@ implements Task {
             if (!мир.isChunkLoaded(б)) continue;
             if (!Постройка.стоит((World)мир, б)) {
                 постройка.забыть(б);
+                continue;
+            }
+            if (Compat.createОхраняемыйБлок(мир.getBlockState(б))) {
+                постройка.забыть(б);
+                McFriend.LOGGER.info("Боря: разбор — {} теперь блок Create, не трогаю", б.toShortString());
                 continue;
             }
             Long до = this.позже.get(б);

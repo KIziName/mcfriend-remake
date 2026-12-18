@@ -3,6 +3,7 @@
  */
 package net.donila.friend.move;
 
+import net.donila.friend.compat.Compat;
 import net.donila.friend.move.Moves;
 import net.minecraft.block.AbstractPressurePlateBlock;
 import net.minecraft.block.BlockState;
@@ -630,6 +631,9 @@ public final class Terrain {
     }
 
     private static boolean hurts(BlockState state) {
+        if (Compat.createОпасныйБлок(state)) {
+            return true;
+        }
         return state.isOf(Blocks.COBWEB) || state.isOf(Blocks.BIG_DRIPLEAF) || state.isOf(Blocks.SWEET_BERRY_BUSH) || state.isOf(Blocks.POWDER_SNOW) || state.isOf(Blocks.FIRE) || state.isOf(Blocks.SOUL_FIRE) || state.isOf(Blocks.END_PORTAL) || state.isOf(Blocks.NETHER_PORTAL) || state.isOf(Blocks.BUBBLE_COLUMN) || state.isOf(Blocks.POINTED_DRIPSTONE);
     }
 

@@ -268,7 +268,11 @@ public final class Лишнее {
     }
 
     static boolean цел(ServerWorld мир, BlockPos p) {
-        return p != null && мир.canSetBlock(p) && мир.getBlockState(p).getBlock() instanceof ChestBlock;
+        if (p == null || !мир.canSetBlock(p)) {
+            return false;
+        }
+        net.minecraft.block.BlockState s = мир.getBlockState(p);
+        return s.getBlock() instanceof ChestBlock || Compat.createХранилищеБлок(s);
     }
 
     static boolean нужнаДелу(BoryaEntity who, ItemEntity e) {

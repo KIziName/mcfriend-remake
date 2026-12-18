@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.donila.friend.McFriend;
+import net.donila.friend.compat.Compat;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.МешокБори;
 import net.donila.friend.home.HomeGuess;
@@ -529,6 +530,11 @@ public final class Burrow {
 
     static boolean выкопать(BoryaEntity who, ServerWorld мир, BlockPos где, Object чей) {
         BlockState s = мир.getBlockState(где);
+        if (Compat.createОхраняемыйБлок(s)) {
+            // Механизм или постройку Create Боря не разбирает.
+            мир.setBlockBreakingInfo(who.getId(), где, -1);
+            return false;
+        }
         if (s.isAir() || s.getHardness((BlockView)мир, где) < 0.0f) {
             мир.setBlockBreakingInfo(who.getId(), где, -1);
             return true;

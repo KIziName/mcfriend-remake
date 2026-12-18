@@ -368,6 +368,27 @@ ports are built from renamed bytecode in `neoforge/` and `forge/`; see their
 `PORT_REPORT.md` files for current build results and gaps. The port plan for
 1.21.11 is in `PORT_PLAN.md`.
 
+## Create compatibility
+
+The mod does not depend on the Create API: items and blocks are recognised by
+the `create` namespace and reflection, so nothing changes without Create, and
+`"compatMods": false` in `config/mcfriend.json` disables the whole layer.
+
+- **Items:** the potato cannon (`create:potato_cannon`) counts as a weapon:
+  Borya keeps it in the sword slot, holds it and fights with it. Create gear
+  (wrench, goggles, backtanks, diving suit, blueprints, controllers, etc.) is
+  not thrown away as junk. Rare `refined_radiance`, `shadow_steel` and
+  `chromatic_compound` get their own valuable-gift lines.
+- **Blocks:** Borya never breaks or overwrites Create blocks while building,
+  dismantling, placing a furnace or digging a burrow; `create:item_vault`
+  works as a regular chest for unloading, building and material search.
+- **Safety:** dangerous Create machinery (`crushing_wheel`, `mechanical_saw`,
+  `mechanical_drill`, etc.) is treated as hazardous — Borya routes around it
+  and does not stand on it.
+- **Lines:** nearby machines, a belt underfoot, the owner riding a Create
+  train/contraption, dangerous machines, Create gear and the refusal to break
+  Create blocks; RU/EN files in `assets/mcfriend/lines*/mod_create_*.md`.
+
 ## Authors and license
 
 The mod author is **DoNila** (`net.donila.friend`). Base rights are fixed in the
