@@ -1,17 +1,17 @@
 # Отчёт: NeoForge-порт «Бори»
 
-## Состояние сборки (1.5.34)
+## Состояние сборки (1.5.35)
 
 ```
 ./gradlew -p neoforge build   -> BUILD SUCCESSFUL
-neoforge/build/libs/mcfriend-neoforge-1.5.34.jar — ~5,0 МБ, 849 классов
+neoforge/build/libs/mcfriend-neoforge-1.5.35.jar — ~5,0 МБ, 849 классов
 ```
 
 Проверка JAR:
 
 ```
-unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.34.jar | grep -c '\.class' -> 849
-unzip -t  neoforge/build/libs/mcfriend-neoforge-1.5.34.jar                     -> OK
+unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.35.jar | grep -c '\.class' -> 849
+unzip -t  neoforge/build/libs/mcfriend-neoforge-1.5.35.jar                     -> OK
 ```
 
 В JAR входит вся игровая логика Fabric-версии (remap Yarn → Mojang через
@@ -29,7 +29,7 @@ JDK 21.0.5+11; сборка 21.0.13.1 падала в picocli reflection
 ```bash
 # 1. Fabric JAR + named-JAR для портов
 ./gradlew build
-bash tools/make_named_jar.sh 1.5.34
+bash tools/make_named_jar.sh 1.5.35
 
 # 2. Восстановить сгенерированные карты/стабы (они в .gitignore)
 #    YARN  = ~/.gradle/caches/fabric-loom/1.21.1/net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2/mappings.tiny
@@ -44,6 +44,12 @@ cp ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.
 
 ### Исправления генератора карты
 
+- `1.5.35` (#78): fallback `NAME_MAP` применялся не только при отсутствии
+  записи в Mojang-маппингах, но и когда имя метода/поля совпадало с
+  obf-именем (`get`, `add`, `of`, `create` и др.). Из-за этого
+  `DefaultedList.get(int)` превращался в `NonNullList.getValue(int)` и
+  NeoForge-порт падал при первом тике Бори. Теперь fallback срабатывает
+  только при `official_name is None`.
 - `make_mappings.py` теперь распознаёт методы без номеров строк (абстрактные
   методы интерфейсов), собирает JVM-дескриптор без лишних запятых и
   нормализует obf-имена классов с точками (`net.minecraft.server.MinecraftServer`).

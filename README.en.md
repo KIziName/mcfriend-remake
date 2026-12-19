@@ -6,7 +6,7 @@
 
 A Fabric mod for **Minecraft 1.21.1 (Java 21)**. The original mod was made by
 **DoNila**; this repository is a community reverse-engineering, cleanup and
-porting effort. `fabric.mod.json`: id `mcfriend`, version **1.5.34**, name
+porting effort. `fabric.mod.json`: id `mcfriend`, version **1.5.35**, name
 **Borya** (`Боря` in Russian). License: **All-Rights-Reserved**, but the author
 allowed the community to extend and port the mod for free — see
 `docs/AUTHOR_PERMISSION.md`.
@@ -366,7 +366,7 @@ Dialogue files: `assets/mcfriend/lines/*.md` (Russian) and
 ## Ports and versions
 
 The working build is **Fabric, Minecraft 1.21.1**
-(`build/libs/mcfriend-1.5.34.jar`). **NeoForge 1.21.1** and **Forge 1.21.1**
+(`build/libs/mcfriend-1.5.35.jar`). **NeoForge 1.21.1** and **Forge 1.21.1**
 ports are built from renamed bytecode in `neoforge/` and `forge/`; see their
 `PORT_REPORT.md` files for current build results and gaps. The port plan for
 1.21.11 is in `PORT_PLAN.md`.

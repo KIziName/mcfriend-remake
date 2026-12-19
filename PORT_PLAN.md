@@ -14,11 +14,11 @@
 
 ## Текущее состояние
 
-- **Fabric 1.21.1** — эталонная рабочая сборка (`build/libs/mcfriend-1.5.34.jar`).
+- **Fabric 1.21.1** — эталонная рабочая сборка (`build/libs/mcfriend-1.5.35.jar`).
 - **NeoForge 1.21.1** — отдельный подпроект `neoforge/`, собирается из
-  remap-байткода (`neoforge/build/libs/mcfriend-neoforge-1.5.34.jar`).
+  remap-байткода (`neoforge/build/libs/mcfriend-neoforge-1.5.35.jar`).
 - **Forge 1.21.1** — отдельный подпроект `forge/`, тот же подход
-  (`forge/build/libs/mcfriend-forge-1.5.34.jar`).
+  (`forge/build/libs/mcfriend-forge-1.5.35.jar`).
 - **1.21.11** — отдельные сборки под эту версию пока не собираются.
 - **1.16.5** — бэкпорт `mc1165/` жил вне репозитория и в этот checkout не входит.
 

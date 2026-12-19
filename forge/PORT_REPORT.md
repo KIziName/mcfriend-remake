@@ -1,17 +1,17 @@
 # Отчёт: Forge-порт «Бори» через bytecode-remap + шимы
 
-## Результат сборки (1.5.34)
+## Результат сборки (1.5.35)
 
 ```
 cd forge && ./gradlew build
--> forge/build/libs/mcfriend-forge-1.5.34.jar  (~5,0 МБ, 847 классов)
+-> forge/build/libs/mcfriend-forge-1.5.35.jar  (~5,0 МБ, 847 классов)
 ```
 
 Проверка JAR:
 
 ```
-unzip -l forge/build/libs/mcfriend-forge-1.5.34.jar | grep -c '\.class'  -> 847
-unzip -t  forge/build/libs/mcfriend-forge-1.5.34.jar                     -> OK
+unzip -l forge/build/libs/mcfriend-forge-1.5.35.jar | grep -c '\.class'  -> 847
+unzip -t  forge/build/libs/mcfriend-forge-1.5.35.jar                     -> OK
 ```
 
 В JAR входит вся игровая логика из корневого `src/` (Yarn → Mojang remap),
@@ -21,9 +21,9 @@ unzip -t  forge/build/libs/mcfriend-forge-1.5.34.jar                     -> OK
 ## Механизм
 
 1. `./gradlew build` собирает Fabric-JAR.
-2. `bash tools/make_named_jar.sh 1.5.34` переводит его intermediary → Yarn named
-   и кладёт `forge/tools/mcfriend-1.5.34-named.jar` и
-   `neoforge/tools/mcfriend-1.5.34-named.jar` (файлы в `.gitignore`).
+2. `bash tools/make_named_jar.sh 1.5.35` переводит его intermediary → Yarn named
+   и кладёт `forge/tools/mcfriend-1.5.35-named.jar` и
+   `neoforge/tools/mcfriend-1.5.35-named.jar` (файлы в `.gitignore`).
 3. `mappings`/`stubs` восстанавливаются генераторами:
    - `neoforge/tools/make_mappings.py` — Yarn named → Mojang (полная карта
      классов, методов и полей; исходники — Loom `mappings.tiny` + `client.txt`);
@@ -37,6 +37,13 @@ unzip -t  forge/build/libs/mcfriend-forge-1.5.34.jar                     -> OK
    `DeferredRegister`-мост, `SimpleChannel` вместо Fabric networking.
 
 ### Что исправлено в генераторе карты (1.5.33+)
+
+- `1.5.35` (#78): fallback `NAME_MAP` срабатывал и тогда, когда Mojang-имя
+  метода/поля совпадало с obf-именем (`get`, `add`, `of`, `create` и др.).
+  Из-за этого `DefaultedList.get(int)` переименовывался в
+  `NonNullList.getValue(int)` и порт падал при первом тике Бори. Теперь
+  fallback только при `official_name is None`; общая карта
+  `neoforge/tools/yarn-to-mojang.tiny` перегенерирована.
 
 - `make_mappings.py` понимал только методы с номерами строк (`12:13:name`)
   и пропускал абстрактные/интерфейсные методы без номеров — теперь метод

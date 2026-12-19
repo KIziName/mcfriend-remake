@@ -130,7 +130,7 @@ for line in YARN.read_text(encoding="utf-8").splitlines():
             official_name = methods.get((current_class, parts[2], official_desc))
         else:
             official_name = fields.get((current_class, parts[2], official_desc))
-        if official_name is None or official_name == parts[2]:
+        if official_name is None:
             official_name = NAME_MAP.get(named_member, named_member)
         if named_class == "net/minecraft/resources/ResourceLocation" and named_member == "of":
             official_name = "fromNamespaceAndPath" if official_desc.startswith("(Ljava/lang/String;Ljava/lang/String;)") else "parse"

@@ -1,4 +1,4 @@
-Боря 1.5.34 — Minecraft 1.21.1.
+Боря 1.5.35 — Minecraft 1.21.1.
 
 В папке три JAR — по одному на загрузчик. Ставить только свой.
 SHA256.txt — хэши всех трёх файлов. Прикрепи его к посту отдельным файлом
@@ -7,7 +7,7 @@ SHA256.txt — хэши всех трёх файлов. Прикрепи его 
 Важно: JAR из разных папок/версий не смешивать. Под 1.21.11 отдельные
 сборки пока не собираются — см. PORT_PLAN.md.
 
-Borya 1.5.34 — Minecraft 1.21.1.
+Borya 1.5.35 — Minecraft 1.21.1.
 
 The folder has three JARs, one per loader. Install only yours.
 SHA256.txt contains the hashes of all three files.
