@@ -1,17 +1,17 @@
 # Отчёт: NeoForge-порт «Бори»
 
-## Состояние сборки (1.5.33)
+## Состояние сборки (1.5.34)
 
 ```
 ./gradlew -p neoforge build   -> BUILD SUCCESSFUL
-neoforge/build/libs/mcfriend-neoforge-1.5.33.jar — ~5,1 МБ, 846 классов
+neoforge/build/libs/mcfriend-neoforge-1.5.34.jar — ~5,0 МБ, 849 классов
 ```
 
 Проверка JAR:
 
 ```
-unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.33.jar | grep -c '\.class' -> 846
-unzip -t  neoforge/build/libs/mcfriend-neoforge-1.5.33.jar                     -> OK
+unzip -l neoforge/build/libs/mcfriend-neoforge-1.5.34.jar | grep -c '\.class' -> 849
+unzip -t  neoforge/build/libs/mcfriend-neoforge-1.5.34.jar                     -> OK
 ```
 
 В JAR входит вся игровая логика Fabric-версии (remap Yarn → Mojang через
@@ -29,7 +29,7 @@ JDK 21.0.5+11; сборка 21.0.13.1 падала в picocli reflection
 ```bash
 # 1. Fabric JAR + named-JAR для портов
 ./gradlew build
-bash tools/make_named_jar.sh 1.5.33
+bash tools/make_named_jar.sh 1.5.34
 
 # 2. Восстановить сгенерированные карты/стабы (они в .gitignore)
 #    YARN  = ~/.gradle/caches/fabric-loom/1.21.1/net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2/mappings.tiny
@@ -61,6 +61,8 @@ cp ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.
 - `Done (20.950s)! For help, type "help"`;
 - с установленным **Create 6.0.10 (NeoForge)** мод стартует без ошибок,
   в логе `Боря: совместимость — включена да, чужие моды: create`;
+- с настоящим **SmartNpc 2.0.8 (NeoForge)** и Architectury 13.0.12 мод тоже
+  стартует без ошибок, в логе `чужие моды: create smart_npc`;
 - после исправления карты в логе **нет** `NoSuchMethodError`,
   `NoClassDefFoundError`, ошибок миксинов и падений тиков — сервер отработал
   до таймаута 100 с чисто.
@@ -76,6 +78,6 @@ cp ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/1.
 
 ## Итог
 
-- **Сборка:** зелёная, JAR целый, 846 классов.
+- **Сборка:** зелёная, JAR целый, 849 классов.
 - **Выделенный сервер NeoForge 1.21.1:** мод загружается и тикает без ошибок.
 - **Клиент:** не проверялся в этой итерации.

@@ -3,7 +3,7 @@
 ## Что это
 
 Fabric-мод для Minecraft 1.21.1 (Java 21) от автора **DoNila**.
-`fabric.mod.json`: id `mcfriend`, версия **1.5.33**, название «Боря» (Borya).
+`fabric.mod.json`: id `mcfriend`, версия **1.5.34**, название «Боря» (Borya).
 Лицензия: **All-Rights-Reserved**, но автор разрешил сообществу дописывать
 и портировать мод без монетизации — см. `docs/AUTHOR_PERMISSION.md`.
 
@@ -330,9 +330,9 @@ llama.cpp, vLLM. Для локального сервера ключ не нуж
 
 ## Порты и версии
 
-Актуальная сборка: **Fabric, Minecraft 1.21.1** (`build/libs/mcfriend-1.5.33.jar`).
-Порты **NeoForge 1.21.1** (`neoforge/build/libs/mcfriend-neoforge-1.5.33.jar`) и
-**Forge 1.21.1** (`forge/build/libs/mcfriend-forge-1.5.33.jar`) собираются из
+Актуальная сборка: **Fabric, Minecraft 1.21.1** (`build/libs/mcfriend-1.5.34.jar`).
+Порты **NeoForge 1.21.1** (`neoforge/build/libs/mcfriend-neoforge-1.5.34.jar`) и
+**Forge 1.21.1** (`forge/build/libs/mcfriend-forge-1.5.34.jar`) собираются из
 переименованного байткода; итог и проверки — в `forge/PORT_REPORT.md`,
 `neoforge/PORT_REPORT.md`. Сборка под 1.21.11 — в `PORT_PLAN.md`.
 

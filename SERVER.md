@@ -17,7 +17,7 @@
 
 ## Как запустить
 
-1. Собери JAR: `./gradlew build` → `build/libs/mcfriend-1.5.33.jar` (актуальную версию смотри в `build.gradle`).
+1. Собери JAR: `./gradlew build` → `build/libs/mcfriend-1.5.34.jar` (актуальную версию смотри в `build.gradle`).
 2. Положи JAR в `mods/` выделенного сервера вместе с **Fabric API**.
 3. Старт сервера под Java 21+ (рекомендуется 21 LTS).
 

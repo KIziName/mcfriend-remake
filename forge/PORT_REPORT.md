@@ -1,17 +1,17 @@
 # Отчёт: Forge-порт «Бори» через bytecode-remap + шимы
 
-## Результат сборки (1.5.33)
+## Результат сборки (1.5.34)
 
 ```
 cd forge && ./gradlew build
--> forge/build/libs/mcfriend-forge-1.5.33.jar  (~5,0 МБ, 844 класса)
+-> forge/build/libs/mcfriend-forge-1.5.34.jar  (~5,0 МБ, 847 классов)
 ```
 
 Проверка JAR:
 
 ```
-unzip -l forge/build/libs/mcfriend-forge-1.5.33.jar | grep -c '\.class'  -> 844
-unzip -t  forge/build/libs/mcfriend-forge-1.5.33.jar                     -> OK
+unzip -l forge/build/libs/mcfriend-forge-1.5.34.jar | grep -c '\.class'  -> 847
+unzip -t  forge/build/libs/mcfriend-forge-1.5.34.jar                     -> OK
 ```
 
 В JAR входит вся игровая логика из корневого `src/` (Yarn → Mojang remap),
@@ -21,9 +21,9 @@ unzip -t  forge/build/libs/mcfriend-forge-1.5.33.jar                     -> OK
 ## Механизм
 
 1. `./gradlew build` собирает Fabric-JAR.
-2. `bash tools/make_named_jar.sh 1.5.33` переводит его intermediary → Yarn named
-   и кладёт `forge/tools/mcfriend-1.5.33-named.jar` и
-   `neoforge/tools/mcfriend-1.5.33-named.jar` (файлы в `.gitignore`).
+2. `bash tools/make_named_jar.sh 1.5.34` переводит его intermediary → Yarn named
+   и кладёт `forge/tools/mcfriend-1.5.34-named.jar` и
+   `neoforge/tools/mcfriend-1.5.34-named.jar` (файлы в `.gitignore`).
 3. `mappings`/`stubs` восстанавливаются генераторами:
    - `neoforge/tools/make_mappings.py` — Yarn named → Mojang (полная карта
      классов, методов и полей; исходники — Loom `mappings.tiny` + `client.txt`);
@@ -78,6 +78,6 @@ unzip -t  forge/build/libs/mcfriend-forge-1.5.33.jar                     -> OK
 
 ## Итог
 
-- **Сборка:** зелёная (`BUILD SUCCESSFUL`), JAR целый, 844 класса.
+- **Сборка:** зелёная (`BUILD SUCCESSFUL`), JAR целый, 847 классов.
 - **Выделенный сервер Forge 1.21.1:** мод инициализируется и тикает без ошибок.
 - **Клиент:** не проверялся в этой итерации.
